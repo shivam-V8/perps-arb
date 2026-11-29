@@ -78,7 +78,7 @@ export function Hero() {
                 alt="ChainMatch AI - Find open jobs matched to your skills and experience | Product Hunt"
                 width={250}
                 height={54}
-                src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1332982&theme=light&t=1795778708428"
+                src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1332982&theme=light&t=1795958474245"
               />
             </motion.a>
           </div>
