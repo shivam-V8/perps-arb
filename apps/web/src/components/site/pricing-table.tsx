@@ -1,10 +1,14 @@
 import { Check } from "lucide-react";
 import Link from "next/link";
+import { WaitlistButton } from "@/components/billing/waitlist-button";
 import { Button } from "@/components/ui/button";
 import { FREE_FEATURES, PLAN_COPY, PRO_FEATURES } from "@/lib/billing/plans";
 
-/** Free vs Pro vs pack, for the landing page and /pricing. Buying happens in the app (it needs your matches). */
-export function PricingTable() {
+/**
+ * Free vs Pro vs pack, for the landing page and /pricing. Buying happens in the app (it needs your matches).
+ * Until payments open, paid tiers say "Coming soon" and take a waitlist email.
+ */
+export function PricingTable({ billingOpen }: { billingOpen: boolean }) {
   return (
     <div className="grid gap-4 md:grid-cols-3">
       <Tier name="Free" price="$0" per="" features={FREE_FEATURES} cta="Start free" />
@@ -15,6 +19,8 @@ export function PricingTable() {
         sub={`or ${PLAN_COPY.pro_yearly.price}/year (save 40%)`}
         features={PRO_FEATURES}
         cta="Start free, upgrade anytime"
+        badge={billingOpen ? "Most popular" : "Coming soon"}
+        waitlist={billingOpen ? undefined : "pro_yearly"}
         featured
       />
       <Tier
@@ -24,6 +30,8 @@ export function PricingTable() {
         sub="No subscription"
         features={["Unlock any 5 matched jobs", "Yours to keep, no expiry", "Cover notes for unlocked jobs"]}
         cta="Start free"
+        badge={billingOpen ? undefined : "Coming soon"}
+        waitlist={billingOpen ? undefined : "pack"}
       />
     </div>
   );
@@ -36,6 +44,8 @@ function Tier({
   sub,
   features,
   cta,
+  badge,
+  waitlist,
   featured = false,
 }: {
   name: string;
@@ -44,11 +54,24 @@ function Tier({
   sub?: string;
   features: string[];
   cta: string;
+  badge?: string;
+  waitlist?: "pro_yearly" | "pack";
   featured?: boolean;
 }) {
+  const ctaClass = featured ? "mt-7 h-11 w-full rounded-full bg-white text-[#0b0d12] hover:bg-white/90" : "mt-7 h-11 w-full rounded-full";
   return (
-    <div className={featured ? "relative rounded-[28px] bg-[#0b0d12] p-7 text-white" : "rounded-[28px] border border-black/[0.06] bg-white p-7 shadow-soft"}>
-      {featured && <span className="absolute top-6 right-6 rounded-full bg-brand px-2.5 py-0.5 text-xs font-semibold text-white">Most popular</span>}
+    <div className={featured ? "relative rounded-[28px] bg-[#0b0d12] p-7 text-white" : "relative rounded-[28px] border border-black/[0.06] bg-white p-7 shadow-soft"}>
+      {badge && (
+        <span
+          className={
+            featured
+              ? "absolute top-6 right-6 rounded-full bg-brand px-2.5 py-0.5 text-xs font-semibold text-white"
+              : "absolute top-6 right-6 rounded-full bg-surface-2 px-2.5 py-0.5 text-xs font-semibold text-muted-foreground"
+          }
+        >
+          {badge}
+        </span>
+      )}
       <p className={featured ? "text-sm font-semibold text-brand-soft" : "text-sm font-semibold text-brand"}>{name}</p>
       <p className="mt-3 font-display text-4xl font-bold tracking-tight">
         {price}
@@ -63,14 +86,13 @@ function Tier({
           </li>
         ))}
       </ul>
-      <Button
-        asChild
-        size="lg"
-        className={featured ? "mt-7 h-11 w-full rounded-full bg-white text-[#0b0d12] hover:bg-white/90" : "mt-7 h-11 w-full rounded-full"}
-        variant={featured ? "default" : "outline"}
-      >
-        <Link href="/onboarding">{cta}</Link>
-      </Button>
+      {waitlist ? (
+        <WaitlistButton product={waitlist} className={ctaClass} variant={featured ? "default" : "outline"} />
+      ) : (
+        <Button asChild size="lg" className={ctaClass} variant={featured ? "default" : "outline"}>
+          <Link href="/onboarding">{cta}</Link>
+        </Button>
+      )}
     </div>
   );
 }

@@ -8,10 +8,12 @@ import { CompanyLogo } from "@/components/profile/company-logo";
 import { ArrowButton, PillNav } from "@/components/site/pill-nav";
 import { PricingTable } from "@/components/site/pricing-table";
 import { SiteFooter } from "@/components/site/site-chrome";
+import { billingEnabled } from "@/lib/billing/stripe";
 import { cn } from "@/lib/utils";
 
 /** chainmatch.ai: the career chain-matching engine. */
 export default function Landing() {
+  const billingOpen = billingEnabled();
   return (
     <div className="min-h-dvh overflow-x-clip bg-background">
       <PillNav />
@@ -22,8 +24,8 @@ export default function Landing() {
       <Digest />
       <OldWay />
       <Privacy />
-      <Pricing />
-      <FaqSection />
+      <Pricing billingOpen={billingOpen} />
+      <FaqSection billingOpen={billingOpen} />
       <ClosingCta />
       <SiteFooter />
     </div>
@@ -281,7 +283,7 @@ function Privacy() {
   );
 }
 
-function Pricing() {
+function Pricing({ billingOpen }: { billingOpen: boolean }) {
   return (
     <section id="pricing" className="scroll-mt-24 px-3 py-6">
       <div className="rounded-[36px] bg-panel-lilac/70 px-5 py-20 md:py-28">
@@ -292,11 +294,15 @@ function Pricing() {
               <BlurWords lines={["Start free.", "Go Pro when it works."]} accent={[1]} className="mt-4 text-[clamp(2.6rem,6vw,4.6rem)] text-ink" />
             </div>
             <Reveal>
-              <p className="max-w-sm text-foreground/65">Every search shows your top 3 matches free. No card needed to start; cancel Pro anytime.</p>
+              <p className="max-w-sm text-foreground/65">
+                {billingOpen
+                  ? "Every search shows your top 3 matches free. No card needed to start; cancel Pro anytime."
+                  : "Every search shows your top 3 matches free. Pro is coming soon: join the waitlist to hear the day it opens."}
+              </p>
             </Reveal>
           </div>
           <Reveal className="mt-12" y={30}>
-            <PricingTable />
+            <PricingTable billingOpen={billingOpen} />
           </Reveal>
         </div>
       </div>
@@ -304,7 +310,7 @@ function Pricing() {
   );
 }
 
-function FaqSection() {
+function FaqSection({ billingOpen }: { billingOpen: boolean }) {
   return (
     <section id="faq" className="scroll-mt-24 px-5 py-20 md:py-28">
       <div className="mx-auto grid max-w-6xl gap-10 md:grid-cols-[0.9fr_1.1fr]">
@@ -322,7 +328,7 @@ function FaqSection() {
           </Reveal>
         </div>
         <Reveal y={30}>
-          <Faq />
+          <Faq billingOpen={billingOpen} />
         </Reveal>
       </div>
     </section>

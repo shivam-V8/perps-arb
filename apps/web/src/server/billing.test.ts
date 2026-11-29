@@ -51,7 +51,7 @@ beforeAll(async () => {
 
 beforeEach(async () => {
   const db = getDb();
-  await db.execute(sql`truncate users, candidates, job_results, company_leads, usage_events, subscriptions, pack_purchases, stripe_events, login_tokens, digest_sent, resume_reviews cascade`);
+  await db.execute(sql`truncate users, candidates, job_results, company_leads, usage_events, subscriptions, pack_purchases, stripe_events, login_tokens, digest_sent, resume_reviews, waitlist cascade`);
   for (const id of [U, P, O]) {
     await data.setRole(id, "candidate");
     await data.upsertCandidate(id, { ...cand, fields: [], skills: [], experience: [], education: [] });
@@ -134,6 +134,30 @@ describe("before payments open", () => {
       process.env.BILLING_ENABLED = "1";
     }
     expect((await data.listJobs(U, "unreviewed")).filter((j) => j.locked)).toHaveLength(2);
+  });
+
+  it("PAYWALL_ENABLED locks jobs without payments being open", async () => {
+    await data.replaceJobResults(U, [job(1, 90), job(2, 85), job(3, 80), job(4, 75), job(5, 70)], []);
+    process.env.BILLING_ENABLED = "0";
+    process.env.PAYWALL_ENABLED = "1";
+    try {
+      const locked = (await data.listJobs(U, "unreviewed")).filter((j) => j.locked);
+      expect(locked).toHaveLength(2);
+      expect(locked[0]).toMatchObject({ company: "", url: "" });
+      expect(await data.hasFullAccess(U)).toBe(false);
+    } finally {
+      process.env.BILLING_ENABLED = "1";
+      delete process.env.PAYWALL_ENABLED;
+    }
+  });
+
+  it("the waitlist stores a normalised email once and rejects bad ones", async () => {
+    expect(await data.joinWaitlist("  Pat@Example.com ", U, "pro", "pricing")).toBe(true);
+    expect(await data.joinWaitlist("pat@example.com", null, "pack", "app")).toBe(true);
+    expect(await data.joinWaitlist("not-an-email", null, "pro", "app")).toBe(false);
+    const rows = await getDb().select().from(s.waitlist);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ email: "pat@example.com", userId: U, plan: "pro", source: "pricing" });
   });
 });
 

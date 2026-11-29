@@ -565,6 +565,7 @@ export const QUOTAS = {
   resumeParse: { limit: envInt("QUOTA_RESUME_PARSE_PER_HOUR", 10), windowMins: 60 },
   roleDraft: { limit: envInt("QUOTA_ROLE_DRAFT_PER_HOUR", 15), windowMins: 60 },
   candidateSearch: { limit: envInt("QUOTA_CANDIDATE_SEARCH_PER_HOUR", 20), windowMins: 60 },
+  waitlist: { limit: 5, windowMins: 60 },
 };
 export type QuotaKind = keyof typeof QUOTAS;
 
@@ -610,10 +611,11 @@ export async function quotaRetryAfterMins(uid: string, kind: string, windowMins:
 /* ── plans, unlocks, billing ───────────────────────────────────────── */
 
 /**
- * The paywall is live only together with payments (BILLING_ENABLED=1): until
- * then everyone sees everything, so nobody hits a lock they can't open.
+ * Locks are on when payments are live (BILLING_ENABLED=1), or on their own
+ * (PAYWALL_ENABLED=1) while payments aren't open yet: then "Go Pro" collects
+ * a waitlist email instead of opening checkout.
  */
-export const paywallOn = () => process.env.BILLING_ENABLED === "1";
+export const paywallOn = () => process.env.BILLING_ENABLED === "1" || process.env.PAYWALL_ENABLED === "1";
 
 /** New results of each search a free user can see in full. */
 export const FREE_PICKS_PER_SEARCH = 3;
@@ -886,4 +888,19 @@ export async function saveResumeReview(uid: string, profileKey: string, fixes: R
     .insert(s.resumeReviews)
     .values({ userId: uid, profileKey, fixes })
     .onConflictDoUpdate({ target: s.resumeReviews.userId, set: { profileKey, fixes, createdAt: sql`now()` } });
+}
+
+/* ── waitlist (paid plans before payments open) ───────────────────── */
+
+export type WaitlistPlan = "pro" | "pack";
+
+/** Adds an email to the paid-plan waitlist. Joining twice is harmless; returns false for a bad email. */
+export async function joinWaitlist(email: string, userId: string | null, plan: WaitlistPlan, source: string): Promise<boolean> {
+  const e = normEmail(email);
+  if (!validEmail(e)) return false;
+  await db()
+    .insert(s.waitlist)
+    .values({ email: e, userId: userId && isId(userId) ? userId : null, plan, source: source.slice(0, 40) })
+    .onConflictDoNothing();
+  return true;
 }

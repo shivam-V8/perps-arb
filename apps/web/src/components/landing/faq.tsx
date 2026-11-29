@@ -5,7 +5,7 @@ import { Plus } from "lucide-react";
 import { useId, useState } from "react";
 import { cn } from "@/lib/utils";
 
-export const FAQS = [
+const FAQS = [
   {
     q: "Is ChainMatch free?",
     a: "Yes, to start. Every search shows your top 3 matches in full, and you get 2 searches a week. Pro ($10.99 a month or $79 a year) unlocks every match, daily searches, a weekly email with new jobs and cover notes, and all your résumé fixes. Or buy 5 unlocks for $4.99, no subscription.",
@@ -28,12 +28,25 @@ export const FAQS = [
   },
 ];
 
-export function Faq() {
+/** The same questions while paid plans aren't open yet. */
+const FAQS_PREVIEW = FAQS.map((f, i) =>
+  i === 0
+    ? {
+        q: f.q,
+        a: "Yes. Every search shows your top 3 matches in full, and you get 2 searches a week. Pro, which will unlock every match, daily searches, a weekly email with new jobs and cover notes, and all your résumé fixes, is coming soon: join the waitlist in Pricing and we'll email you the day it opens.",
+      }
+    : f.q.startsWith("Can I cancel Pro")
+      ? { q: "When does Pro open?", a: "Soon. Join the waitlist from the Pricing section and we'll email you the day it opens. Nothing is charged until then." }
+      : f,
+);
+
+export function Faq({ billingOpen = true }: { billingOpen?: boolean }) {
+  const faqs = billingOpen ? FAQS : FAQS_PREVIEW;
   const [open, setOpen] = useState<number | null>(0);
   const base = useId();
   return (
     <ul className="space-y-2.5">
-      {FAQS.map((f, i) => {
+      {faqs.map((f, i) => {
         const isOpen = open === i;
         return (
           <li key={f.q} className={cn("rounded-2xl bg-white ring-1 transition-shadow", isOpen ? "shadow-soft ring-black/[0.08]" : "ring-black/[0.05]")}>

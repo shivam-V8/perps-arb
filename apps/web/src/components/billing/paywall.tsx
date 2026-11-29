@@ -10,25 +10,47 @@ import { cn } from "@/lib/utils";
 
 type Product = keyof typeof PLAN_COPY;
 
-/** Upgrade dialog: Pro (yearly/monthly) or a 5-unlock pack, paid on Stripe Checkout. */
+/**
+ * Upgrade dialog: Pro (yearly/monthly) or a 5-unlock pack, paid on Stripe Checkout.
+ * While payments aren't open (billingOpen=false) the same dialog collects a waitlist email.
+ */
 export function PaywallDialog({
   open,
   onOpenChange,
   reason,
   email: initialEmail,
   billingOpen,
+  initialProduct = "pro_yearly",
+  source = "app",
 }: {
   open: boolean;
   onOpenChange: (o: boolean) => void;
   reason?: string;
   email?: string | null;
   billingOpen: boolean;
+  initialProduct?: Product;
+  source?: string;
 }) {
-  const [product, setProduct] = useState<Product>("pro_yearly");
+  const [product, setProduct] = useState<Product>(initialProduct);
   const [email, setEmail] = useState(initialEmail ?? "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [checkInbox, setCheckInbox] = useState(false);
+  const [joined, setJoined] = useState(false);
+
+  async function joinWaitlist() {
+    setBusy(true);
+    setError(null);
+    const res = await fetch("/api/waitlist", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ email, plan: product === "pack" ? "pack" : "pro", source }),
+    }).catch(() => null);
+    const json = res ? await res.json().catch(() => ({})) : {};
+    setBusy(false);
+    if (res?.ok) return setJoined(true);
+    setError(json.error ?? "Something went wrong. Try again.");
+  }
 
   async function checkout() {
     setBusy(true);
@@ -53,10 +75,22 @@ export function PaywallDialog({
       <DialogContent className="max-w-lg rounded-3xl">
         <DialogHeader>
           <DialogTitle className="font-display text-2xl">See every match</DialogTitle>
-          <DialogDescription>{reason ?? "Unlock the jobs you're matched to, and get new ones by email each week."}</DialogDescription>
+          <DialogDescription>
+            {reason ??
+              (billingOpen
+                ? "Unlock the jobs you're matched to, and get new ones by email each week."
+                : "Pro is coming soon. Join the waitlist and we'll email you the day it opens.")}
+          </DialogDescription>
         </DialogHeader>
 
-        {checkInbox ? (
+        {joined ? (
+          <div className="rounded-2xl bg-brand-wash p-4 text-sm">
+            <p className="flex items-center gap-2 font-medium text-brand">
+              <MailCheck className="size-4" /> You&apos;re on the list
+            </p>
+            <p className="mt-1 text-foreground/75">We&apos;ll email {email} when Pro opens. Your top 3 matches of every search stay free until then.</p>
+          </div>
+        ) : checkInbox ? (
           <div className="rounded-2xl bg-brand-wash p-4 text-sm">
             <p className="flex items-center gap-2 font-medium text-brand">
               <MailCheck className="size-4" /> Check your inbox
@@ -95,6 +129,11 @@ export function PaywallDialog({
                       <span className="block text-xs text-muted-foreground">{c.note}</span>
                     </span>
                     <span className="text-right">
+                      {!billingOpen && (
+                        <span className="mr-2 rounded-full bg-surface-2 px-2 py-0.5 align-middle text-[0.65rem] font-semibold tracking-wide text-muted-foreground uppercase">
+                          Coming soon
+                        </span>
+                      )}
                       <span className="font-display text-lg font-semibold">{c.price}</span>
                       <span className="ml-1 text-xs text-muted-foreground">{c.per}</span>
                     </span>
@@ -123,7 +162,23 @@ export function PaywallDialog({
                 <p className="text-center text-xs text-muted-foreground">Secure payment by Stripe. Cancel Pro anytime.</p>
               </div>
             ) : (
-              <p className="rounded-2xl bg-surface-2 p-3 text-center text-sm text-muted-foreground">Payments open very soon. Your free matches stay free.</p>
+              <div className="space-y-2">
+                <Input
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="you@email.com"
+                  autoComplete="email"
+                  className="h-11 rounded-xl bg-white"
+                  aria-label="Email for the Pro waitlist"
+                />
+                {error && <p className="text-sm text-rose">{error}</p>}
+                <Button onClick={joinWaitlist} disabled={busy || !email.includes("@")} size="lg" className="h-12 w-full rounded-full">
+                  {busy ? <Loader2 className="animate-spin" /> : <MailCheck />}
+                  {busy ? "Joining…" : "Join the Pro waitlist"}
+                </Button>
+                <p className="text-center text-xs text-muted-foreground">No payment now. Your top 3 matches of every search stay free.</p>
+              </div>
             )}
           </>
         )}

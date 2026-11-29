@@ -283,3 +283,12 @@ export const resumeReviews = pgTable("resume_reviews", {
   fixes: jsonb("fixes").$type<ResumeFix[]>().notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+/** People who asked to hear when paid plans open (before payments are live). */
+export const waitlist = pgTable("waitlist", {
+  email: text("email").primaryKey(),
+  userId: uuid("user_id").references(() => users.id, { onDelete: "set null" }),
+  plan: text("plan", { enum: ["pro", "pack"] }).notNull().default("pro"),
+  source: text("source").notNull().default(""),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
