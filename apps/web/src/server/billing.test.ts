@@ -51,7 +51,7 @@ beforeAll(async () => {
 
 beforeEach(async () => {
   const db = getDb();
-  await db.execute(sql`truncate users, candidates, job_results, company_leads, usage_events, subscriptions, pack_purchases, stripe_events, login_tokens, digest_sent, resume_reviews, waitlist cascade`);
+  await db.execute(sql`truncate users, candidates, job_results, company_leads, usage_events, subscriptions, pack_purchases, stripe_events, login_tokens, digest_sent, resume_reviews, waitlist, applications cascade`);
   for (const id of [U, P, O]) {
     await data.setRole(id, "candidate");
     await data.upsertCandidate(id, { ...cand, fields: [], skills: [], experience: [], education: [] });
@@ -265,5 +265,60 @@ describe("weekly digest", () => {
     ] as JobPosting[];
     expect(pickDigestJobs(jobs, new Set(["https://example.com/jobs/2", "https://example.com/jobs/1"])).map((j) => j.id)).toEqual(["a", "b"]);
     expect(pickDigestJobs(jobs, left).map((j) => j.id)).toEqual(["b"]);
+  });
+});
+
+describe("application kits", () => {
+  const kit = {
+    resume: { headline: "H", summary: "S", skills: ["a"], experience: [], education: [] },
+    changes: [{ what: "w", why: "y" }],
+    coverNote: "note",
+    answers: [{ question: "q", answer: "a" }],
+  };
+
+  it("saves a kit for your own job only, saves the job, and keeps the first kit", async () => {
+    await data.replaceJobResults(U, [job(1, 90)], []);
+    await data.replaceJobResults(O, [job(2, 90)], []);
+    const [mine] = await data.listJobs(U, "unreviewed");
+    const [theirs] = await data.listJobs(O, "unreviewed");
+
+    expect(await data.saveApplication(U, theirs.id, kit)).toBeNull();
+    const saved = await data.saveApplication(U, mine.id, kit);
+    expect(saved).toMatchObject({ jobId: mine.id, coverNote: "note", status: "kit_ready", appliedAt: null });
+    expect((await data.listJobs(U, "saved")).map((j) => j.id)).toEqual([mine.id]);
+
+    await data.saveApplication(U, mine.id, { ...kit, coverNote: "second" });
+    expect((await data.getApplication(U, mine.id))?.coverNote).toBe("note");
+    expect(await data.getApplication(O, mine.id)).toBeNull();
+  });
+
+  it("records when you applied once, and others can't edit your kit", async () => {
+    await data.replaceJobResults(U, [job(1, 90)], []);
+    const [mine] = await data.listJobs(U, "unreviewed");
+    await data.saveApplication(U, mine.id, kit);
+
+    const applied = await data.updateApplication(U, mine.id, { status: "applied" });
+    expect(applied?.appliedAt).toBeTruthy();
+    const later = await data.updateApplication(U, mine.id, { status: "interviewing", coverNote: "edited" });
+    expect(later?.appliedAt).toBe(applied?.appliedAt);
+    expect(later?.coverNote).toBe("edited");
+    expect(await data.applicationStatuses(U)).toEqual({ [mine.id]: "interviewing" });
+
+    expect(await data.updateApplication(O, mine.id, { coverNote: "hijack" })).toBeNull();
+    expect((await data.getApplication(U, mine.id))?.coverNote).toBe("edited");
+  });
+
+  it("free plan: one kit a week; caches the posting text per job", async () => {
+    const { limit, windowMins } = data.QUOTAS.applyKitFree;
+    expect(limit).toBe(1);
+    expect(await data.takeQuota(U, "applyKitFree", limit, windowMins)).toBe(true);
+    expect(await data.takeQuota(U, "applyKitFree", limit, windowMins)).toBe(false);
+
+    await data.replaceJobResults(U, [job(1, 90)], []);
+    const [mine] = await data.listJobs(U, "unreviewed");
+    expect(await data.getJobDescription(U, mine.id)).toBeNull();
+    await data.setJobDescription(U, mine.id, "full text");
+    expect(await data.getJobDescription(U, mine.id)).toBe("full text");
+    expect(await data.getJobDescription(O, mine.id)).toBeNull();
   });
 });

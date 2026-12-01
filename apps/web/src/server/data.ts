@@ -1,7 +1,7 @@
 import { and, asc, desc, eq, inArray, isNull, ne, notExists, or, sql } from "drizzle-orm";
 import { cleanDomain } from "@/lib/company-logo";
 import { getDb, schema as s } from "@/db";
-import type { ResumeFix } from "@/db/schema";
+import type { ApplicationStatus, KitAnswer, KitChange, ResumeFix, TailoredResume } from "@/db/schema";
 import type {
   CandidateCardData,
   CandidateProfile,
@@ -566,6 +566,10 @@ export const QUOTAS = {
   roleDraft: { limit: envInt("QUOTA_ROLE_DRAFT_PER_HOUR", 15), windowMins: 60 },
   candidateSearch: { limit: envInt("QUOTA_CANDIDATE_SEARCH_PER_HOUR", 20), windowMins: 60 },
   waitlist: { limit: 5, windowMins: 60 },
+  /** free plan: application kits per week (Pro isn't limited by this) */
+  applyKitFree: { limit: envInt("QUOTA_FREE_APPLY_KITS_PER_WEEK", 1), windowMins: 7 * 24 * 60 },
+  /** everyone: a ceiling on kit builds per hour (each is a page fetch + a long model call) */
+  applyKit: { limit: envInt("QUOTA_APPLY_KITS_PER_HOUR", 10), windowMins: 60 },
 };
 export type QuotaKind = keyof typeof QUOTAS;
 
@@ -903,4 +907,105 @@ export async function joinWaitlist(email: string, userId: string | null, plan: W
     .values({ email: e, userId: userId && isId(userId) ? userId : null, plan, source: source.slice(0, 40) })
     .onConflictDoNothing();
   return true;
+}
+
+/* ── application kits ─────────────────────────────────────────────── */
+
+export interface Application {
+  jobId: string;
+  resume: TailoredResume;
+  changes: KitChange[];
+  coverNote: string;
+  answers: KitAnswer[];
+  status: ApplicationStatus;
+  appliedAt: string | null;
+  updatedAt: string;
+}
+
+const toApplication = (r: typeof s.applications.$inferSelect): Application => ({
+  jobId: r.jobId,
+  resume: r.resume,
+  changes: r.changes,
+  coverNote: r.coverNote,
+  answers: r.answers,
+  status: r.status,
+  appliedAt: r.appliedAt?.toISOString() ?? null,
+  updatedAt: r.updatedAt.toISOString(),
+});
+
+/** Cached full text of one of the viewer's postings (null until fetched). */
+export async function getJobDescription(uid: string, jobId: string): Promise<string | null> {
+  if (!isId(jobId)) return null;
+  const [r] = await db()
+    .select({ d: s.jobResults.description })
+    .from(s.jobResults)
+    .where(and(eq(s.jobResults.id, jobId), eq(s.jobResults.candidateId, uid)))
+    .limit(1);
+  return r?.d ?? null;
+}
+
+export async function setJobDescription(uid: string, jobId: string, text: string) {
+  if (!isId(jobId)) return;
+  await db()
+    .update(s.jobResults)
+    .set({ description: text })
+    .where(and(eq(s.jobResults.id, jobId), eq(s.jobResults.candidateId, uid)));
+}
+
+export async function getApplication(uid: string, jobId: string): Promise<Application | null> {
+  if (!isId(jobId)) return null;
+  const [r] = await db()
+    .select()
+    .from(s.applications)
+    .where(and(eq(s.applications.jobId, jobId), eq(s.applications.userId, uid)))
+    .limit(1);
+  return r ? toApplication(r) : null;
+}
+
+/**
+ * Stores a new kit for one of the viewer's jobs and saves the job (applying to it
+ * means you want it). Returns the existing kit if one was made in the meantime.
+ */
+export async function saveApplication(uid: string, jobId: string, kit: Pick<Application, "resume" | "changes" | "coverNote" | "answers">): Promise<Application | null> {
+  if (!isId(jobId)) return null;
+  const [own] = await db()
+    .select({ id: s.jobResults.id })
+    .from(s.jobResults)
+    .where(and(eq(s.jobResults.id, jobId), eq(s.jobResults.candidateId, uid)))
+    .limit(1);
+  if (!own) return null;
+  await db().insert(s.applications).values({ jobId, userId: uid, ...kit }).onConflictDoNothing();
+  await db()
+    .update(s.jobResults)
+    .set({ decision: "like" })
+    .where(and(eq(s.jobResults.id, jobId), eq(s.jobResults.candidateId, uid)));
+  return getApplication(uid, jobId);
+}
+
+/** The viewer's edits to a kit, and where the application stands. `appliedAt` is set the first time it moves past "kit ready". */
+export async function updateApplication(
+  uid: string,
+  jobId: string,
+  patch: Partial<Pick<Application, "resume" | "coverNote" | "answers" | "status">>,
+): Promise<Application | null> {
+  if (!isId(jobId)) return null;
+  const set: Record<string, unknown> = { updatedAt: new Date() };
+  if (patch.resume) set.resume = patch.resume;
+  if (patch.coverNote !== undefined) set.coverNote = patch.coverNote;
+  if (patch.answers) set.answers = patch.answers;
+  if (patch.status) {
+    set.status = patch.status;
+    if (patch.status !== "kit_ready") set.appliedAt = sql`coalesce(${s.applications.appliedAt}, now())`;
+  }
+  await db()
+    .update(s.applications)
+    .set(set)
+    .where(and(eq(s.applications.jobId, jobId), eq(s.applications.userId, uid)));
+  return getApplication(uid, jobId);
+}
+
+/** Where each of the viewer's applications stands, by job id. */
+export async function applicationStatuses(uid: string): Promise<Record<string, ApplicationStatus>> {
+  const rows = await db().select({ jobId: s.applications.jobId, status: s.applications.status }).from(s.applications).where(eq(s.applications.userId, uid));
+  return Object.fromEntries(rows.map((r) => [r.jobId, r.status]));
 }

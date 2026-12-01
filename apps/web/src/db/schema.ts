@@ -13,6 +13,7 @@ import {
   boolean,
 } from "drizzle-orm/pg-core";
 import type { Experience } from "@/lib/types";
+import { APPLICATION_STATUSES } from "../lib/application-status";
 
 const bytea = customType<{ data: Buffer }>({ dataType: () => "bytea" });
 
@@ -147,6 +148,8 @@ export const jobResults = pgTable(
     /** true when the posting was read from (or confirmed in) the company's live ATS feed */
     verified: boolean("verified").notNull().default(false),
     ats: text("ats"),
+    /** full posting text, fetched when an application kit is built (cached) */
+    description: text("description"),
     /** visible without Pro: free top picks of a search, or unlocked with a credit */
     unlockedAt: timestamp("unlocked_at", { withTimezone: true }),
     unlockVia: text("unlock_via", { enum: ["free", "credit"] }),
@@ -292,3 +295,36 @@ export const waitlist = pgTable("waitlist", {
   source: text("source").notNull().default(""),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+export type TailoredResume = {
+  headline: string;
+  summary: string;
+  skills: string[];
+  experience: { title: string; company: string; start: string; end: string; highlights: string[] }[];
+  education: string[];
+};
+export type KitChange = { what: string; why: string };
+export type KitAnswer = { question: string; answer: string };
+export { APPLICATION_STATUSES, type ApplicationStatus } from "../lib/application-status";
+
+/** An application kit for one job: tailored résumé, cover note, answers, and where the application stands. */
+export const applications = pgTable(
+  "applications",
+  {
+    jobId: uuid("job_id")
+      .primaryKey()
+      .references(() => jobResults.id, { onDelete: "cascade" }),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    resume: jsonb("resume").$type<TailoredResume>().notNull(),
+    changes: jsonb("changes").$type<KitChange[]>().notNull(),
+    coverNote: text("cover_note").notNull().default(""),
+    answers: jsonb("answers").$type<KitAnswer[]>().notNull(),
+    status: text("status", { enum: APPLICATION_STATUSES }).notNull().default("kit_ready"),
+    appliedAt: timestamp("applied_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("applications_user_idx").on(t.userId)],
+);

@@ -1,40 +1,21 @@
 "use client";
 
-import { Copy, ExternalLink, Layers, Loader2, PenLine, Trash2 } from "lucide-react";
+import { ExternalLink, FileText, Layers, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useState, useTransition } from "react";
-import { toast } from "sonner";
 import { decideJob } from "@/app/actions";
 import { hostOf, LiveBadge } from "@/components/cards/job-card";
 import { CompanyLogo } from "@/components/profile/company-logo";
-import { companyDomainFor } from "@/lib/company-logo";
 import { MatchRing } from "@/components/profile/match-ring";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Textarea } from "@/components/ui/textarea";
+import { type ApplicationStatus, STATUS_LABEL, STATUS_TONE } from "@/lib/application-status";
+import { companyDomainFor } from "@/lib/company-logo";
 import type { JobPosting } from "@/lib/types";
+import { cn } from "@/lib/utils";
 
-export function SavedJobs({ jobs: initial }: { jobs: JobPosting[] }) {
+export function SavedJobs({ jobs: initial, statuses }: { jobs: JobPosting[]; statuses: Record<string, ApplicationStatus> }) {
   const [jobs, setJobs] = useState(initial);
-  const [noteFor, setNoteFor] = useState<JobPosting | null>(null);
-  const [note, setNote] = useState("");
-  const [drafting, setDrafting] = useState(false);
   const [, start] = useTransition();
-
-  async function draft(job: JobPosting) {
-    setNoteFor(job);
-    setNote("");
-    setDrafting(true);
-    const res = await fetch("/api/jobs/cover-note", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ jobId: job.id }),
-    }).catch(() => null);
-    const json = res ? await res.json().catch(() => ({})) : {};
-    setDrafting(false);
-    if (res?.ok) setNote(json.note);
-    else toast.error(json.error ?? "Couldn't draft a note.");
-  }
 
   if (jobs.length === 0) {
     return (
@@ -50,37 +31,37 @@ export function SavedJobs({ jobs: initial }: { jobs: JobPosting[] }) {
   }
 
   return (
-    <>
-      <ul className="mt-8 space-y-3">
-        {jobs.map((j) => (
+    <ul className="mt-8 space-y-3">
+      {jobs.map((j) => {
+        const status = statuses[j.id];
+        return (
           <li key={j.id} className="rounded-3xl border border-black/[0.06] bg-white p-5 shadow-soft">
             <div className="flex items-start gap-4">
               <CompanyLogo name={j.company} domain={companyDomainFor(j)} size="md" />
               <div className="min-w-0 flex-1">
                 <p className="font-display text-lg leading-tight font-semibold">{j.title}</p>
-                {j.verified && (
-                  <div className="mt-1">
-                    <LiveBadge ats={j.ats} />
-                  </div>
-                )}
-                <p className="text-sm text-foreground/70">
+                <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                  {status && <span className={cn("rounded-full px-2 py-0.5 text-xs font-semibold", STATUS_TONE[status])}>{STATUS_LABEL[status]}</span>}
+                  {j.verified && <LiveBadge ats={j.ats} />}
+                </div>
+                <p className="mt-1 text-sm text-foreground/70">
                   {j.company} · {j.location || "Location n/a"}
                 </p>
                 <p className="mt-2 text-sm text-foreground/75">{j.reasons[0]}</p>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  {j.source || hostOf(j.url)}
-                </p>
+                <p className="mt-1 text-xs text-muted-foreground">{j.source || hostOf(j.url)}</p>
               </div>
               <MatchRing score={j.score} size={44} />
             </div>
             <div className="mt-4 flex flex-wrap gap-2">
               <Button asChild size="sm" className="rounded-full">
-                <a href={j.url} target="_blank" rel="noopener noreferrer">
-                  Apply <ExternalLink />
-                </a>
+                <Link href={`/saved/${j.id}`}>
+                  <FileText /> {status ? "Open application kit" : "Prepare application"}
+                </Link>
               </Button>
-              <Button size="sm" variant="outline" className="rounded-full border-black/10" onClick={() => draft(j)}>
-                <PenLine /> Draft cover note
+              <Button asChild size="sm" variant="outline" className="rounded-full border-black/10">
+                <a href={j.url} target="_blank" rel="noopener noreferrer">
+                  View posting <ExternalLink />
+                </a>
               </Button>
               <Button
                 size="sm"
@@ -97,45 +78,8 @@ export function SavedJobs({ jobs: initial }: { jobs: JobPosting[] }) {
               </Button>
             </div>
           </li>
-        ))}
-      </ul>
-
-      <Dialog open={!!noteFor} onOpenChange={(o) => !o && setNoteFor(null)}>
-        <DialogContent className="sm:max-w-lg">
-          <DialogHeader>
-            <DialogTitle>Cover note</DialogTitle>
-            <DialogDescription>
-              {noteFor?.title} · {noteFor?.company}. Drafted from your profile only; edit before you send it.
-            </DialogDescription>
-          </DialogHeader>
-          {drafting ? (
-            <div className="flex h-48 items-center justify-center gap-2 text-sm text-muted-foreground">
-              <Loader2 className="size-4 animate-spin" /> Drafting…
-            </div>
-          ) : (
-            <Textarea value={note} onChange={(e) => setNote(e.target.value)} rows={10} className="resize-none" />
-          )}
-          <div className="flex justify-end gap-2">
-            <Button
-              variant="outline"
-              className="rounded-full"
-              disabled={!note}
-              onClick={() => {
-                navigator.clipboard.writeText(note).then(() => toast.success("Copied"));
-              }}
-            >
-              <Copy /> Copy
-            </Button>
-            {noteFor && (
-              <Button asChild className="rounded-full">
-                <a href={noteFor.url} target="_blank" rel="noopener noreferrer">
-                  Open posting <ExternalLink />
-                </a>
-              </Button>
-            )}
-          </div>
-        </DialogContent>
-      </Dialog>
-    </>
+        );
+      })}
+    </ul>
   );
 }

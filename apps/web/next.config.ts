@@ -4,7 +4,7 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   // let the Cloudflare build resolve postgres.js's Workers entry instead of webpack bundling its Node one
-  serverExternalPackages: ["postgres"],
+  serverExternalPackages: ["postgres", "@react-pdf/renderer"],
   // lets a production build run alongside `next dev` without sharing .next
   distDir: process.env.NEXT_DIST_DIR || ".next",
 };

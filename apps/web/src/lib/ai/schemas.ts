@@ -133,3 +133,29 @@ export const ResumeReviewSchema = z.object({
     )
     .describe("3-6 fixes, most impactful first"),
 });
+
+/** One job's application kit: a résumé tailored to the posting, what changed, a cover note and common answers. */
+export const ApplyKitSchema = z.object({
+  resume: z.object({
+    headline: z.string().describe("The candidate's headline, aimed at this role, using only their real experience; max 80 chars"),
+    summary: z.string().describe("2-3 sentences aimed at this posting, using only facts from the profile; max 450 chars"),
+    skills: z.array(z.string()).describe("The candidate's own skills, most relevant to this posting first; up to 14; never add skills they don't have"),
+    experience: z
+      .array(
+        z.object({
+          title: z.string().describe("Exactly as in the profile"),
+          company: z.string().describe("Exactly as in the profile"),
+          highlights: z.array(z.string()).describe("2-4 bullets rewritten to stress what this posting needs; only facts from the profile; use the posting's wording where it truthfully applies"),
+        }),
+      )
+      .describe("Every role from the profile, most recent first"),
+  }),
+  changes: z
+    .array(z.object({ what: z.string().describe("What was changed, max 20 words"), why: z.string().describe("Which part of the posting it answers, max 25 words") }))
+    .describe("3-6 of the most important changes"),
+  cover_note: z.string().describe("Cover note, 120-180 words, first person"),
+  answers: z
+    .array(z.object({ question: z.string(), answer: z.string().describe("First person, 40-90 words; empty string if it needs facts the profile doesn't have") }))
+    .describe("Answers to common application questions"),
+});
+export type ApplyKitDraft = z.infer<typeof ApplyKitSchema>;
