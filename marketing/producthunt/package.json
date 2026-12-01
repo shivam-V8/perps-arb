@@ -8,6 +8,7 @@
     "record": "node record.mjs"
   },
   "dependencies": {
+    "gsap": "^3.13.0",
     "puppeteer-core": "^25.19.0"
   }
 }
