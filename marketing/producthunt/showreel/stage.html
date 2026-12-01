@@ -18,6 +18,7 @@
         --peach: #fde4d8;
         --lilac: #ece6fa;
         --grey: #6b7079;
+        --red: #ff5a6e;
       }
       * { box-sizing: border-box; margin: 0; padding: 0; }
       html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--ink); }
@@ -25,26 +26,44 @@
       *, *::before, *::after { transition: none !important; animation: none !important; }
       .abs { position: absolute; }
       #stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: var(--ink); }
-      #bg, #shake, #world, .scene, #fx > * { position: absolute; inset: 0; }
+      #bg, #shake, #world, .scene { position: absolute; inset: 0; }
       #world { perspective: 1600px; transform-style: preserve-3d; }
       .scene { visibility: hidden; transform-style: preserve-3d; }
       .blob { position: absolute; width: 1100px; height: 1100px; border-radius: 50%; filter: blur(140px); opacity: 0.32; }
       #lightbg { position: absolute; inset: 0; background: #f3f2ee; clip-path: circle(0px at 960px 540px); }
       .poster { font-family: Anton, Impact, sans-serif; text-transform: uppercase; line-height: 0.9; letter-spacing: -0.005em; }
       .char { display: inline-block; white-space: pre; will-change: transform, filter; }
+      .glowdot { width: 18px; height: 18px; border-radius: 50%; background: #b9ffe0; box-shadow: 0 0 20px 8px var(--em), 0 0 80px 30px rgba(16,185,129,.55); }
 
       /* 1 · ignition */
-      #spark { left: 951px; top: 531px; width: 18px; height: 18px; border-radius: 50%; background: #b9ffe0; box-shadow: 0 0 20px 8px var(--em), 0 0 80px 30px rgba(16,185,129,.55); }
+      #spark { left: 951px; top: 531px; }
       #mark1 { left: 680px; top: 380px; width: 560px; height: 320px; overflow: visible; filter: drop-shadow(0 0 24px rgba(16,185,129,.55)); }
       #shock { left: 960px; top: 540px; width: 900px; height: 900px; margin: -450px 0 0 -450px; border-radius: 50%; border: 6px solid var(--em); }
 
-      /* 2 · headline */
+      /* 2 · the problem */
+      #wallwrap { position: absolute; inset: 0; perspective: 1300px; -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 30%, #000 85%, transparent 100%); }
+      #wall { position: absolute; left: 50%; top: 50%; width: 2400px; margin-left: -1200px; margin-top: -900px; display: grid; grid-template-columns: repeat(6, 1fr); gap: 34px; transform-origin: 50% 50%; }
+      .pc { position: relative; height: 170px; border-radius: 20px; background: #1d2129; border: 1px solid #303644; padding: 26px; display: flex; gap: 20px; }
+      .pc .lg { width: 64px; height: 64px; border-radius: 16px; background: #2b303a; flex: none; }
+      .pc .tx { flex: 1; }
+      .pc .tx i { display: block; height: 14px; border-radius: 7px; background: #323845; margin-top: 10px; }
+      .pc .tx i:first-child { margin-top: 6px; height: 18px; background: #434a58; }
+      .stampx { position: absolute; left: 50%; top: 50%; margin: -40px 0 0 -130px; width: 260px; text-align: center; font: 400 64px Anton; letter-spacing: .04em; padding: 6px 0 2px; border: 6px solid currentColor; border-radius: 14px; color: var(--red); background: rgba(23,26,33,.85); white-space: nowrap; opacity: 0; }
+      .stampx.nf { color: #f5b301; width: 300px; margin-left: -150px; }
+      #fog { position: absolute; inset: 0; background: radial-gradient(70% 60% at 50% 55%, rgba(11,13,18,.05), rgba(11,13,18,.7)); }
+      #pl1, #pl2 { left: 0; width: 1920px; text-align: center; font-size: 200px; white-space: nowrap; text-shadow: 0 20px 80px rgba(0,0,0,.9); }
+      #pl1 { top: 300px; color: #fff; }
+      #pl2 { top: 540px; color: #b6bac2; }
+      #pl2 .fit { color: var(--em); }
+      #pdot { left: 951px; top: 531px; opacity: 0; }
+
+      /* 3 · headline */
       #l1, #l2 { left: 0; width: 1920px; text-align: center; font-size: 250px; white-space: nowrap; }
       #l1 { top: 420px; color: #fff; }
       #l2 { top: 560px; color: var(--em); text-shadow: 0 0 60px rgba(16,185,129,.35); }
       #chain { left: 0; top: 860px; width: 4200px; height: 120px; overflow: visible; }
 
-      /* 3 · résumé */
+      /* 4 + 5 · résumé → live match */
       .card { position: absolute; background: #fff; border-radius: 28px; box-shadow: 0 50px 100px -30px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.04); }
       #resume { left: 330px; top: 175px; width: 560px; height: 730px; background: var(--paper); padding: 48px; overflow: hidden; }
       #resume .av { width: 76px; height: 76px; border-radius: 22px; background: var(--wash); color: var(--em-d); font: 800 30px Inter; display: grid; place-items: center; }
@@ -56,20 +75,19 @@
       .ichip { position: absolute; font: 600 21px Inter; color: var(--ink); background: #ebe9e3; border-radius: 99px; padding: 11px 20px; }
       #scan { left: 330px; top: 175px; width: 560px; height: 4px; background: #6ff0c0; box-shadow: 0 0 18px 4px var(--em), 0 0 60px 16px rgba(16,185,129,.5); }
       #scanband { left: 330px; top: 175px; width: 560px; height: 0; background: linear-gradient(180deg, rgba(16,185,129,0) 0%, rgba(16,185,129,.14) 100%); border-radius: 28px 28px 0 0; }
-      .chip { position: absolute; left: 0; top: 0; width: 250px; height: 58px; border-radius: 99px; font: 700 22px Inter; display: grid; place-items: center; color: #fff; background: rgba(16,185,129,.14); border: 2px solid rgba(16,185,129,.8); box-shadow: 0 0 30px rgba(16,185,129,.25); backdrop-filter: blur(6px); }
-
-      /* 4 · match */
+      .chip { position: absolute; left: 0; top: 0; width: 250px; height: 58px; border-radius: 99px; font: 700 22px Inter; display: grid; place-items: center; color: #fff; background: rgba(16,185,129,.14); border: 2px solid rgba(16,185,129,.8); box-shadow: 0 0 30px rgba(16,185,129,.25); }
       .job { width: 560px; height: 170px; padding: 28px; display: flex; align-items: center; gap: 22px; left: 1180px; }
       .logo { width: 86px; height: 86px; border-radius: 22px; font: 800 34px Inter; display: grid; place-items: center; flex: none; }
       .job h4 { font: 700 29px Inter; color: var(--ink); white-space: nowrap; }
       .job p { font: 500 20px Inter; color: var(--grey); margin-top: 4px; }
       .ring { position: absolute; right: 26px; top: 37px; width: 96px; height: 96px; }
       .ring b { position: absolute; inset: 0; display: grid; place-items: center; font: 800 27px Inter; color: var(--em-d); }
+      #jxstamp { left: 1440px; top: 595px; font: 400 58px Anton; letter-spacing: .05em; color: var(--red); border: 6px solid var(--red); border-radius: 14px; padding: 4px 22px 0; background: rgba(255,255,255,.92); }
       #badge { left: 1500px; top: 228px; padding: 9px 18px; border-radius: 99px; background: var(--wash); color: var(--em-d); font: 700 19px Inter; display: flex; gap: 8px; align-items: center; box-shadow: 0 10px 30px -10px rgba(5,150,105,.6); }
       #ripple { left: 1600px; top: 248px; width: 300px; height: 300px; margin: -150px 0 0 -150px; border-radius: 50%; border: 3px solid var(--em); }
       #wires { left: 0; top: 0; width: 1920px; height: 1080px; overflow: visible; }
 
-      /* 5 · application kits */
+      /* 6 · application kits */
       #newtag { left: 160px; top: 74px; display: flex; align-items: center; gap: 26px; transform-origin: 0 50%; }
       #newtag .pill { font: 400 84px Anton; color: #fff; background: var(--em-d); border-radius: 22px; padding: 4px 26px 0; line-height: 1.12; }
       #newtag .t { font: 400 112px Anton; color: var(--ink); text-transform: uppercase; line-height: 1; }
@@ -95,28 +113,32 @@
       #pdf .tag { position: absolute; left: -14px; bottom: 16px; background: #e5484d; color: #fff; font: 800 20px Inter; padding: 4px 12px; border-radius: 8px; }
       #confetti { left: 0; top: 0; }
 
-      /* 6 · montage */
+      /* 7 · montage */
       .panel { position: absolute; inset: 0; overflow: hidden; visibility: hidden; }
       .panel .w { position: absolute; left: 0; top: 300px; width: 1920px; text-align: center; font-size: 430px; color: var(--ink); }
       .panel .n { position: absolute; left: 90px; top: 80px; font: 700 26px Inter; letter-spacing: .2em; color: rgba(11,13,18,.55); }
       .panel .u { position: absolute; right: 90px; bottom: 80px; font: 700 26px Inter; color: rgba(11,13,18,.55); }
       .half { position: absolute; inset: 0; }
 
-      /* 7 · end */
-      #mark7 { left: 0; top: 0; width: 210px; height: 120px; overflow: visible; }
-      #lockup { left: 409px; top: 340px; width: 1102px; height: 170px; }
+      /* 8 · end */
+      #mark7 { left: 0; top: 25px; width: 210px; height: 120px; overflow: visible; }
+      #lockup { left: 409px; top: 300px; width: 1102px; height: 170px; }
       #wm { left: 250px; top: 0; font: 800 152px/1 Inter; letter-spacing: -0.045em; color: #fff; white-space: nowrap; }
       #wm span { color: var(--em); }
-      #tag7 { left: 0; top: 580px; width: 1920px; text-align: center; font-size: 76px; letter-spacing: .01em; }
-      #pills7 { left: 0; top: 720px; width: 1920px; display: flex; justify-content: center; gap: 18px; }
-      #pills7 div { font: 700 30px Inter; padding: 16px 30px; border-radius: 99px; }
+      #tag7 { left: 0; top: 540px; width: 1920px; text-align: center; font-size: 76px; letter-spacing: .01em; }
+      #pills7 { left: 0; top: 690px; width: 1920px; display: flex; justify-content: center; gap: 20px; }
+      #pills7 > div { position: relative; overflow: hidden; font: 700 32px Inter; padding: 18px 34px; border-radius: 99px; }
+      #cta { color: #fff; background: var(--em-d); box-shadow: 0 20px 50px -18px rgba(16,185,129,.8); }
+      #shine { position: absolute; top: -20px; bottom: -20px; left: 0; width: 140px; background: linear-gradient(100deg, rgba(255,255,255,0), rgba(255,255,255,.75), rgba(255,255,255,0)); transform: skewX(-20deg) translateX(-200px); }
 
       /* chrome */
-      #cap { left: 80px; bottom: 64px; display: flex; gap: 16px; align-items: baseline; font: 700 21px Inter; letter-spacing: .18em; text-transform: uppercase; color: rgba(255,255,255,.7); }
+      #fx > div, #fx > canvas { position: absolute; inset: 0; pointer-events: none; }
+      #cap { position: absolute; left: 80px; bottom: 64px; display: flex; gap: 16px; align-items: baseline; font: 700 21px Inter; letter-spacing: .18em; text-transform: uppercase; color: rgba(255,255,255,.7); }
       #cap b { color: var(--em); font-weight: 800; }
-      #prog { left: 0; bottom: 0; height: 5px; width: 1920px; background: var(--em); transform-origin: 0 50%; }
+      #prog { position: absolute; left: 0; right: 0; bottom: 0; height: 5px; background: var(--em); transform-origin: 0 50%; }
       #flash { background: #fff; opacity: 0; }
       #leak { opacity: 0; background: radial-gradient(40% 55% at 50% 50%, rgba(110,240,190,.9), rgba(250,240,200,.5) 45%, rgba(0,0,0,0) 72%); mix-blend-mode: screen; }
+      #streak { opacity: 0; background: radial-gradient(60% 1.6% at 50% 50%, rgba(220,255,240,1), rgba(110,240,190,.55) 40%, rgba(0,0,0,0) 100%); mix-blend-mode: screen; }
       #vig { background: radial-gradient(120% 90% at 50% 45%, rgba(0,0,0,0) 55%, rgba(0,0,0,.55) 100%); }
       #grain { opacity: .085; mix-blend-mode: overlay; }
     </style>
@@ -137,17 +159,26 @@
               <rect id="r1a" x="1.2" y="1.2" width="15" height="13.6" rx="6.8" stroke="#fff" stroke-width="2.4" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1" />
               <rect id="r1b" x="11.8" y="1.2" width="15" height="13.6" rx="6.8" stroke="#10b981" stroke-width="2.4" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1" />
             </svg>
-            <div class="abs" id="spark"></div>
+            <div class="abs glowdot" id="spark"></div>
           </div>
 
-          <!-- 2 · headline -->
+          <!-- 2 · the problem -->
+          <div class="scene" id="s2p">
+            <div id="wallwrap"><div id="wall"></div></div>
+            <div id="fog"></div>
+            <div class="abs poster" id="pl1"></div>
+            <div class="abs poster" id="pl2"></div>
+            <div class="abs glowdot" id="pdot"></div>
+          </div>
+
+          <!-- 3 · headline -->
           <div class="scene" id="s2">
             <svg class="abs" id="chain" viewBox="0 0 4200 120" fill="none"></svg>
             <div class="abs poster" id="l1"></div>
             <div class="abs poster" id="l2"></div>
           </div>
 
-          <!-- 3 + 4 · résumé → match -->
+          <!-- 4 + 5 · résumé → live match -->
           <div class="scene" id="s3">
             <div class="card" id="resume">
               <div class="av">MF</div>
@@ -172,33 +203,38 @@
             <div class="chip" id="c1">Design systems</div>
             <div class="chip" id="c2">User research</div>
             <div class="chip" id="c3">Accessibility</div>
-            <div class="card job" id="j0" style="top: 250px">
+            <div class="card job" id="j0" style="top: 160px">
               <div class="logo" style="background: var(--mint); color: var(--em-d)">O</div>
               <div><h4>Product Designer</h4><p>Orbit Pay · Remote</p></div>
               <div class="ring"><svg viewBox="0 0 96 96"><circle cx="48" cy="48" r="42" stroke="#e8f5ee" stroke-width="7" fill="none" /><circle class="arc" cx="48" cy="48" r="42" stroke="#10b981" stroke-width="7" fill="none" stroke-linecap="round" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1" transform="rotate(-90 48 48)" /></svg><b>0</b></div>
             </div>
-            <div class="card job" id="j1" style="top: 455px">
+            <div class="card job" id="j1" style="top: 355px">
               <div class="logo" style="background: var(--blue); color: #1f4fa3">L</div>
               <div><h4>UX Researcher</h4><p>Lumen Health · Berlin</p></div>
               <div class="ring"><svg viewBox="0 0 96 96"><circle cx="48" cy="48" r="42" stroke="#e8f5ee" stroke-width="7" fill="none" /><circle class="arc" cx="48" cy="48" r="42" stroke="#10b981" stroke-width="7" fill="none" stroke-linecap="round" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1" transform="rotate(-90 48 48)" /></svg><b>0</b></div>
             </div>
-            <div class="card job" id="j2" style="top: 660px">
+            <div class="card job" id="jx" style="top: 550px">
+              <div class="logo" style="background: var(--lilac); color: #5b3fb0">N</div>
+              <div><h4>Senior Designer</h4><p>Northwind Labs · London</p></div>
+            </div>
+            <div class="card job" id="j2" style="top: 745px">
               <div class="logo" style="background: var(--peach); color: #b4532a">K</div>
               <div><h4>Design Systems Lead</h4><p>Kitebird · Hybrid</p></div>
               <div class="ring"><svg viewBox="0 0 96 96"><circle cx="48" cy="48" r="42" stroke="#e8f5ee" stroke-width="7" fill="none" /><circle class="arc" cx="48" cy="48" r="42" stroke="#10b981" stroke-width="7" fill="none" stroke-linecap="round" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1" transform="rotate(-90 48 48)" /></svg><b>0</b></div>
             </div>
+            <div class="abs" id="jxstamp">CLOSED</div>
             <div class="abs" id="ripple"></div>
             <div class="abs" id="badge"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><circle cx="12" cy="12" r="9" /><path d="m8 12 3 3 5-6" /></svg>Live on Greenhouse</div>
           </div>
 
-          <!-- 5 · application kits -->
+          <!-- 6 · application kits -->
           <div class="scene" id="s5">
             <div class="abs" id="newtag"><span class="pill">NEW</span><span class="t">Application kits</span></div>
             <div class="card" id="doc">
               <p class="lbl">Experience · tailored to this posting</p>
-              <div class="bul"><i></i><span class="scr" id="b0"></span></div>
-              <div class="bul"><i></i><span class="scr" id="b1"></span></div>
-              <div class="bul"><i></i><span class="scr" id="b2"></span></div>
+              <div class="bul"><i></i><span id="b0"></span></div>
+              <div class="bul"><i></i><span id="b1"></span></div>
+              <div class="bul"><i></i><span id="b2"></span></div>
             </div>
             <div class="card abs" id="pdf"><div class="ln" style="width: 70%"></div><div class="ln"></div><div class="ln" style="width: 85%"></div><div class="ln"></div><div class="ln" style="width: 60%"></div><span class="tag">PDF</span></div>
             <div class="abs" id="stamp">Tailored for Orbit Pay</div>
@@ -219,10 +255,10 @@
             <canvas class="abs" id="confetti" width="1920" height="1080"></canvas>
           </div>
 
-          <!-- 7 · end card -->
+          <!-- 8 · end card -->
           <div class="scene" id="s7">
             <div class="abs" id="lockup">
-              <svg class="abs" id="mark7" viewBox="0 0 28 16" fill="none" style="top: 25px">
+              <svg class="abs" id="mark7" viewBox="0 0 28 16" fill="none">
                 <rect id="r7a" x="1.2" y="1.2" width="15" height="13.6" rx="6.8" stroke="#fff" stroke-width="2.4" />
                 <rect id="r7b" x="11.8" y="1.2" width="15" height="13.6" rx="6.8" stroke="#10b981" stroke-width="2.4" />
               </svg>
@@ -230,13 +266,13 @@
             </div>
             <div class="abs poster" id="tag7"><span style="color: #fff">Every job, </span><span style="color: var(--em)">linked to you.</span></div>
             <div class="abs" id="pills7">
-              <div style="color: #fff; border: 2px solid rgba(255,255,255,.35)">chainmatch.ai</div>
-              <div style="color: #fff; background: var(--em-d)">New: application kits</div>
+              <div id="cta">Start free at chainmatch.ai<span id="shine"></span></div>
+              <div id="newpill" style="color: #fff; border: 2px solid rgba(255,255,255,.35)">New: application kits</div>
             </div>
           </div>
         </div>
 
-        <!-- 6 · montage (full-bleed, above the world) -->
+        <!-- 7 · montage (full-bleed, above the world) -->
         <div class="panel" id="p0" style="background: var(--mint)"><div class="n">01 / 04</div><div class="w poster">Find.</div><div class="u">chainmatch.ai</div></div>
         <div class="panel" id="p1" style="background: var(--blue)">
           <div class="half" id="p1a" style="clip-path: inset(0 0 50% 0)"><div class="n">02 / 04</div><div class="w poster">Match.</div></div>
@@ -254,11 +290,12 @@
 
       <div id="fx">
         <div id="leak"></div>
+        <div id="streak"></div>
         <div id="flash"></div>
         <div id="vig"></div>
         <canvas id="grain" width="1920" height="1080"></canvas>
-        <div class="abs" id="cap" style="position: absolute; inset: auto auto 64px 80px"><b id="capn">01</b><span id="capt"></span></div>
-        <div class="abs" id="prog" style="position: absolute; inset: auto 0 0 0"></div>
+        <section id="cap"><b id="capn">01</b><span id="capt"></span></section>
+        <section id="prog"></section>
       </div>
     </div>
 
@@ -266,23 +303,21 @@
     <script src="../node_modules/gsap/dist/CustomEase.min.js"></script>
     <script>
       // ── timing (injected by render.mjs from cues.mjs; fallback for opening the file directly) ──
-      const C = window.CUES ?? { BEAT: 60 / 128, DURATION: 15, SCENES: {}, CUES: [] };
+      const C = window.CUES ?? { BEAT: 60 / 112, DURATION: 30, SCENES: {}, CUES: [] };
       const B = C.BEAT;
-      const b = (x) => x * B;
+      const b = (x) => x * B; // beats → seconds; all times below are absolute beats from cues.mjs
       gsap.registerPlugin(CustomEase);
       gsap.ticker.sleep();
-      CustomEase.create("snap", "M0,0 C0.12,0.9 0.2,1.05 0.36,1.02 0.52,0.99 0.7,1 1,1");
       CustomEase.create("whip", "M0,0 C0.7,0 0.25,1 1,1");
 
       // seeded randomness: identical frames on every render
       let seed = 1337;
-      const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+      Math.random = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
       const hash = (a, c) => {
         let h = (a * 374761393 + c * 668265263) >>> 0;
         h = Math.imul(h ^ (h >>> 13), 1274126177) >>> 0;
         return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
       };
-      Math.random = rnd;
 
       const $ = (s) => document.querySelector(s);
       const $$ = (s) => [...document.querySelectorAll(s)];
@@ -290,210 +325,244 @@
       const prog = (t, start, dur) => clamp((t - start) / dur);
       const outExpo = (p) => (p >= 1 ? 1 : 1 - Math.pow(2, -10 * p));
       const outCubic = (p) => 1 - Math.pow(1 - p, 3);
-
-      function splitChars(el, text) {
+      const splitChars = (el, text) => {
         el.innerHTML = [...text].map((c) => `<span class="char">${c}</span>`).join("");
         return [...el.children];
-      }
+      };
 
-      // chain strip for the whip in scene 2
+      // ── build generated content ──
+      // the problem wall: 6 × 12 generic postings, a few of them get stamped
+      const STAMPS = [[33, "Closed"], [26, "Not a fit"], [40, "Closed"], [21, "Not a fit"], [38, "Closed"]];
       (() => {
-        const svg = $("#chain");
         let html = "";
-        for (let i = 0; i < 24; i++) {
-          const x = 20 + i * 172;
-          html += `<rect x="${x}" y="14" width="220" height="92" rx="46" stroke="${i % 2 ? "#10b981" : "#ffffff"}" stroke-width="16" opacity="${0.55 + (i % 3) * 0.15}"/>`;
+        for (let i = 0; i < 72; i++) {
+          const w1 = 55 + hash(i, 1) * 35, w2 = 40 + hash(i, 2) * 45, w3 = 30 + hash(i, 3) * 40;
+          const si = STAMPS.findIndex(([k]) => k === i);
+          html += `<div class="pc"><div class="lg"></div><div class="tx"><i style="width:${w1}%"></i><i style="width:${w2}%"></i><i style="width:${w3}%"></i></div>${
+            si >= 0 ? `<span class="stampx ${STAMPS[si][1] === "Not a fit" ? "nf" : ""}" id="ws${si}">${STAMPS[si][1]}</span>` : ""
+          }</div>`;
         }
-        svg.innerHTML = html;
+        $("#wall").innerHTML = html;
       })();
+      const PL1 = splitChars($("#pl1"), "Too many jobs.");
+      $("#pl2").innerHTML = [..."Not enough "].map((c) => `<span class="char">${c}</span>`).join("") + [..."fit."].map((c) => `<span class="char fit">${c}</span>`).join("");
+      const PL2 = [...$("#pl2").children];
 
-      // wires from skill chips to job cards (scene 4)
+      // chain strip for the whip in the headline
+      $("#chain").innerHTML = Array.from({ length: 24 }, (_, i) =>
+        `<rect x="${20 + i * 172}" y="14" width="220" height="92" rx="46" stroke="${i % 2 ? "#10b981" : "#ffffff"}" stroke-width="16" opacity="${0.55 + (i % 3) * 0.15}"/>`,
+      ).join("");
+
+      // wires from skill chips to job cards (after the closed posting drops out)
       const CHIP_COL = { x: 640, ys: [330, 440, 550, 660] };
       const CARD_Y = [335, 540, 745];
       const LINKS = [[0, 0], [1, 0], [1, 1], [2, 1], [3, 2], [2, 2]];
-      (() => {
-        const svg = $("#wires");
-        svg.innerHTML =
-          LINKS.map(([c, j]) => {
-            const x1 = CHIP_COL.x + 250, y1 = CHIP_COL.ys[c], x2 = 1180, y2 = CARD_Y[j];
-            return `<path class="wire" d="M${x1},${y1} C${x1 + 150},${y1} ${x2 - 150},${y2} ${x2},${y2}" stroke="#10b981" stroke-width="3.5" stroke-linecap="round" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1" opacity=".85"/>`;
-          }).join("") + LINKS.map(() => `<circle class="dot" r="7" fill="#b9ffe0" style="filter: drop-shadow(0 0 8px #10b981)" opacity="0"/>`).join("");
-      })();
+      $("#wires").innerHTML =
+        LINKS.map(([c, j]) => {
+          const x1 = CHIP_COL.x + 250, y1 = CHIP_COL.ys[c], x2 = 1180, y2 = CARD_Y[j];
+          return `<path class="wire" d="M${x1},${y1} C${x1 + 150},${y1} ${x2 - 150},${y2} ${x2},${y2}" stroke="#10b981" stroke-width="3.5" stroke-linecap="round" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1" opacity=".85"/>`;
+        }).join("") + LINKS.map(() => `<circle class="dot" r="7" fill="#b9ffe0" style="filter: drop-shadow(0 0 8px #10b981)" opacity="0"/>`).join("");
 
       const L1 = splitChars($("#l1"), "Every job,");
       const L2 = splitChars($("#l2"), "Linked to you.");
 
       // ── the timeline: every visual change lives here, paused and seekable ──
       const tl = gsap.timeline({ paused: true, defaults: { immediateRender: false } });
-      const S = C.SCENES;
       const show = (sel, from, to) => {
-        tl.set(sel, { visibility: "visible" }, from);
-        if (to !== undefined) tl.set(sel, { visibility: "hidden" }, to);
+        tl.set(sel, { visibility: "visible" }, b(from));
+        if (to !== undefined) tl.set(sel, { visibility: "hidden" }, b(to));
       };
 
       // initial states (what each element looks like before its first tween)
       gsap.set("#spark", { scale: 0, opacity: 0 });
       gsap.set("#shock", { scale: 0.1, opacity: 0 });
-      gsap.set("#r1b", { x: 6, rotation: 18, transformOrigin: "50% 50%" });
-      gsap.set("#mark1", { scale: 1, opacity: 1, transformOrigin: "50% 50%" });
       gsap.set("#r1a, #r1b", { opacity: 0 });
-      gsap.set([...L1, ...L2], { opacity: 0 });
+      gsap.set("#r1b", { x: 6, rotation: 18, transformOrigin: "50% 50%" });
+      gsap.set("#mark1", { transformOrigin: "50% 50%" });
+      gsap.set("#wall", { rotationX: 52, rotationZ: -16, y: 0, scale: 1.25, opacity: 0 });
+      gsap.set([...PL1, ...PL2, ...L1, ...L2], { opacity: 0 });
       gsap.set("#chain", { x: -4400 });
       gsap.set("#resume", { y: -1150, rotation: -14, transformOrigin: "50% 100%" });
-      gsap.set("#scan, #scanband", { opacity: 0 });
-      gsap.set(".chip", { opacity: 0 });
-      gsap.set(".job", { opacity: 0 });
-      gsap.set("#badge, #ripple", { opacity: 0 });
+      gsap.set("#scan, #scanband, .chip, .job, #jxstamp, #badge, #ripple", { opacity: 0 });
       gsap.set("#newtag, #doc, #pdf, #stamp, #cover, #answers, #track", { opacity: 0 });
+      gsap.set("#t0", { color: "#fff" });
       gsap.set("#lockup, #tag7, #pills7", { opacity: 0 });
       gsap.set("#wm", { clipPath: "inset(0 100% 0 0)" });
       gsap.set("#cap", { opacity: 0 });
       gsap.set("#prog", { scaleX: 0 });
-      gsap.set("#t0", { color: "#fff" });
 
-      // 1 · ignition
-      show("#s1", 0, S.headline);
-      tl.fromTo("#spark", { scale: 0, opacity: 0 }, { scale: 1.4, opacity: 1, duration: 0.18, ease: "expo.out" }, b(0.25));
-      tl.to("#spark", { scale: 0.5, duration: 0.25, ease: "power2.in" }, b(0.25) + 0.18);
-      tl.to("#spark", { opacity: 0, scale: 3, duration: 0.25, ease: "expo.out" }, b(0.9));
-      tl.set("#r1a", { opacity: 1 }, b(0.5));
-      tl.set("#r1b", { opacity: 1 }, b(0.6));
-      tl.fromTo("#r1a", { attr: { "stroke-dashoffset": 1 } }, { attr: { "stroke-dashoffset": 0 }, duration: b(1.3), ease: "power3.inOut" }, b(0.5));
-      tl.fromTo("#r1b", { attr: { "stroke-dashoffset": 1 } }, { attr: { "stroke-dashoffset": 0 }, duration: b(1.3), ease: "power3.inOut" }, b(0.6));
-      tl.fromTo("#r1b", { x: 6, rotation: 18 }, { x: 0, rotation: 0, duration: 0.6, ease: "elastic.out(1.1, 0.45)" }, b(2) - 0.05);
-      tl.fromTo("#mark1", { scale: 0.86 }, { scale: 1, duration: b(2), ease: "power2.out" }, 0);
-      tl.fromTo("#shock", { scale: 0.12, opacity: 0.9 }, { scale: 1.6, opacity: 0, duration: 0.55, ease: "expo.out" }, b(2));
-      tl.fromTo("#mark1", { scale: 1, opacity: 1, filter: "blur(0px)" }, { scale: 9, opacity: 0, filter: "blur(18px)", duration: b(0.5), ease: "power3.in" }, b(2.5));
+      /* 1 · ignition (beats 0–6) */
+      show("#s1", 0, 6);
+      tl.fromTo("#spark", { scale: 0, opacity: 0 }, { scale: 1.4, opacity: 1, duration: 0.3, ease: "expo.out" }, b(0.5));
+      tl.to("#spark", { scale: 0.6, duration: 0.4, ease: "sine.inOut" }, b(0.5) + 0.3);
+      tl.to("#spark", { opacity: 0, scale: 3, duration: 0.3, ease: "expo.out" }, b(1.1));
+      tl.set("#r1a", { opacity: 1 }, b(1));
+      tl.set("#r1b", { opacity: 1 }, b(1.25));
+      tl.fromTo("#r1a", { attr: { "stroke-dashoffset": 1 } }, { attr: { "stroke-dashoffset": 0 }, duration: b(1.75), ease: "power3.inOut" }, b(1));
+      tl.fromTo("#r1b", { attr: { "stroke-dashoffset": 1 } }, { attr: { "stroke-dashoffset": 0 }, duration: b(1.75), ease: "power3.inOut" }, b(1.25));
+      tl.fromTo("#r1b", { x: 6, rotation: 18 }, { x: 0, rotation: 0, duration: 0.8, ease: "elastic.out(1.1, 0.45)" }, b(3) - 0.06);
+      tl.fromTo("#mark1", { scale: 0.84 }, { scale: 1, duration: b(3), ease: "power2.out" }, 0);
+      tl.fromTo("#shock", { scale: 0.12, opacity: 0.9 }, { scale: 1.7, opacity: 0, duration: 0.8, ease: "expo.out" }, b(3));
+      tl.to("#mark1", { scale: 1.06, duration: b(1.5), ease: "sine.inOut" }, b(3.5)); // breathe
+      tl.fromTo("#mark1", { filter: "blur(0px) drop-shadow(0 0 24px rgba(16,185,129,.55))" }, { filter: "blur(0px) drop-shadow(0 0 60px rgba(16,185,129,.9))", duration: b(0.75), ease: "sine.inOut", yoyo: true, repeat: 1 }, b(3.5));
+      tl.fromTo("#mark1", { opacity: 1 }, { scale: 10, opacity: 0, filter: "blur(20px) drop-shadow(0 0 24px rgba(16,185,129,.55))", duration: b(1), ease: "power3.in" }, b(5));
 
-      // 2 · headline
-      show("#s2", S.headline, S.resume);
+      /* 2 · the problem (beats 6–14) */
+      show("#s2p", 6, 14);
+      tl.fromTo("#wall", { opacity: 0, scale: 1.25 }, { opacity: 1, scale: 1, duration: b(1.5), ease: "power2.out" }, b(6));
+      tl.fromTo("#wall", { y: 0 }, { y: -520, duration: b(7.5), ease: "none" }, b(6));
+      PL1.forEach((ch, i) => tl.fromTo(ch, { opacity: 0, y: 120, rotationX: -80 }, { opacity: 1, y: 0, rotationX: 0, duration: 0.5, ease: "expo.out" }, b(7) + i * 0.035));
+      STAMPS.forEach((_, i) => {
+        const at = b([8, 9, 10, 10.5, 11][i]);
+        tl.fromTo(`#ws${i}`, { opacity: 0, scale: 2.6 }, { opacity: 1, scale: 1, duration: 0.22, ease: "back.out(2.2)" }, at);
+      });
+      PL2.forEach((ch, i) => tl.fromTo(ch, { opacity: 0, y: 120, rotationX: -80 }, { opacity: 1, y: 0, rotationX: 0, duration: 0.5, ease: "expo.out" }, b(10) + i * 0.035));
+      tl.fromTo("#wall", { filter: "grayscale(0) brightness(1)" }, { filter: "grayscale(1) brightness(.4)", duration: b(1), ease: "power2.in" }, b(12.5));
+      tl.to("#wall", { scale: 0.02, opacity: 0, duration: b(1), ease: "expo.in" }, b(12.75));
+      [...PL1, ...PL2].forEach((ch, i) => tl.to(ch, { opacity: 0, y: 40, filter: "blur(8px)", duration: b(0.6), ease: "power2.in" }, b(12.5) + i * 0.012));
+      tl.fromTo("#pdot", { opacity: 0, scale: 0 }, { opacity: 1, scale: 1.2, duration: 0.35, ease: "back.out(3)" }, b(13.5));
+      tl.to("#pdot", { scale: 4, opacity: 0, duration: 0.25, ease: "expo.out" }, b(14) - 0.05);
+
+      /* 3 · headline (beats 14–21) */
+      show("#s2", 14, 21);
       L1.forEach((ch, i) => {
         if (ch.textContent === " ") return;
-        tl.fromTo(ch, { opacity: 0, scale: 2.6, y: -50, filter: "blur(22px)" }, { opacity: 1, scale: 1, y: 0, filter: "blur(0px)", duration: 0.3, ease: "expo.out" }, b(3 + i * 0.125));
+        tl.fromTo(ch, { opacity: 0, scale: 2.6, y: -50, filter: "blur(22px)" }, { opacity: 1, scale: 1, y: 0, filter: "blur(0px)", duration: 0.4, ease: "expo.out" }, b(14 + i * 0.25));
       });
-      tl.fromTo("#world", { scale: 1 }, { scale: 1.05, duration: b(4), ease: "none" }, S.headline);
-      tl.to("#l1", { y: -290, scale: 0.6, opacity: 0.55, duration: 0.22, ease: "expo.out" }, S.linked - 0.04);
+      tl.fromTo("#world", { scale: 1 }, { scale: 1.05, duration: b(7), ease: "none" }, b(14));
+      tl.to("#l1", { y: -290, scale: 0.6, opacity: 0.55, duration: 0.3, ease: "expo.out" }, b(17.5) - 0.04);
       L2.forEach((ch, i) =>
-        tl.fromTo(ch, { opacity: 0, scale: 1.6, filter: "blur(14px)", y: 40 }, { opacity: 1, scale: 1, filter: "blur(0px)", y: 0, duration: 0.32, ease: "back.out(2.2)" }, S.linked + i * 0.012),
+        tl.fromTo(ch, { opacity: 0, scale: 1.6, filter: "blur(14px)", y: 40 }, { opacity: 1, scale: 1, filter: "blur(0px)", y: 0, duration: 0.4, ease: "back.out(2.2)" }, b(17.5) + i * 0.015),
       );
-      tl.fromTo("#l2", { y: 0 }, { y: -110, duration: 0.25, ease: "expo.out" }, S.linked);
-      tl.fromTo("#chain", { x: -4400, rotationY: 35, skewX: -20 }, { x: 1950, rotationY: -25, skewX: 10, duration: b(1.5), ease: "whip" }, S.linked);
+      tl.fromTo("#l2", { y: 0 }, { y: -110, duration: 0.3, ease: "expo.out" }, b(17.5));
+      tl.fromTo("#chain", { x: -4400, rotationY: 35, skewX: -20 }, { x: 1950, rotationY: -25, skewX: 10, duration: b(1.5), ease: "whip" }, b(17.5));
       [...L1, ...L2].forEach((ch, i) =>
-        tl.to(ch, { y: (hash(i, 7) - 0.5) * 900, x: (hash(i, 11) - 0.5) * 600, rotation: (hash(i, 3) - 0.5) * 120, opacity: 0, filter: "blur(10px)", duration: b(0.5), ease: "power3.in" }, b(6.5) + hash(i, 5) * 0.08),
+        tl.to(ch, { y: (hash(i, 7) - 0.5) * 900, x: (hash(i, 11) - 0.5) * 600, rotation: (hash(i, 3) - 0.5) * 120, opacity: 0, filter: "blur(10px)", duration: b(0.75), ease: "power3.in" }, b(20.25) + hash(i, 5) * 0.1),
       );
-      tl.to("#world", { scale: 1, duration: 0.01 }, S.resume);
+      tl.set("#world", { scale: 1 }, b(21));
 
-      // 3 · résumé
-      show("#s3", S.resume, S.montage);
-      tl.fromTo("#resume", { y: -1150, rotation: -14 }, { y: 0, rotation: -3, duration: b(0.85), ease: "power3.in" }, b(7.05));
-      tl.fromTo("#resume", { scaleY: 0.93, scaleX: 1.05 }, { scaleY: 1, scaleX: 1, duration: 0.5, ease: "elastic.out(1, 0.35)" }, b(7.9));
-      tl.set("#scan, #scanband", { opacity: 1 }, b(8.4));
-      tl.fromTo("#scan", { y: 0 }, { y: 726, duration: b(1.6), ease: "power1.inOut" }, b(8.4));
-      tl.fromTo("#scanband", { height: 0 }, { height: 730, duration: b(1.6), ease: "power1.inOut" }, b(8.4));
-      tl.to("#scan, #scanband", { opacity: 0, duration: 0.2 }, b(10));
+      /* 4 · résumé (beats 21–28) */
+      show("#s3", 21, 47);
+      tl.fromTo("#resume", { y: -1150, rotation: -14 }, { y: 0, rotation: -3, duration: b(0.85), ease: "power3.in" }, b(21.15));
+      tl.fromTo("#resume", { scaleY: 0.93, scaleX: 1.05 }, { scaleY: 1, scaleX: 1, duration: 0.6, ease: "elastic.out(1, 0.35)" }, b(22));
+      tl.set("#scan, #scanband", { opacity: 1 }, b(22.75));
+      tl.fromTo("#scan", { y: 0 }, { y: 726, duration: b(2), ease: "power1.inOut" }, b(22.75));
+      tl.fromTo("#scanband", { height: 0 }, { height: 730, duration: b(2), ease: "power1.inOut" }, b(22.75));
+      tl.to("#scan, #scanband", { opacity: 0, duration: 0.25 }, b(24.75));
       const START = [[378, 775], [500, 775], [378, 837], [580, 837]];
       const ORBIT = [[1180, 270], [1440, 420], [1200, 590], [1460, 740]];
       $$(".chip").forEach((c, i) => {
-        const at = b(9 + i * 0.5);
-        tl.fromTo(c, { x: START[i][0], y: START[i][1], scale: 0.7, opacity: 0, rotation: -3 }, { opacity: 1, duration: 0.08 }, at);
-        tl.fromTo(c, { x: START[i][0], y: START[i][1], scale: 0.7, rotation: -3 }, { x: ORBIT[i][0], y: ORBIT[i][1], scale: 1.22, rotation: (i % 2 ? 5 : -5), duration: 0.55, ease: "back.out(1.6)" }, at);
-        tl.to($$("#resume .ichip")[i], { opacity: 0.25, duration: 0.1 }, at);
+        const at = b(23.5 + i);
+        gsap.set(c, { x: START[i][0], y: START[i][1], scale: 0.7 });
+        tl.fromTo(c, { opacity: 0 }, { opacity: 1, duration: 0.1 }, at);
+        tl.fromTo(c, { x: START[i][0], y: START[i][1], scale: 0.7, rotation: -3 }, { x: ORBIT[i][0], y: ORBIT[i][1], scale: 1.22, rotation: i % 2 ? 5 : -5, duration: 0.7, ease: "back.out(1.6)" }, at);
+        tl.to($$("#resume .ichip")[i], { opacity: 0.25, duration: 0.12 }, at);
       });
 
-      // 4 · match: résumé shrinks left, chips line up, jobs fly in from depth
-      tl.to("#resume", { x: -400, scale: 0.55, rotation: 0, duration: b(1), ease: "expo.inOut" }, b(11.5));
-      $$(".chip").forEach((c, i) =>
-        tl.to(c, { x: CHIP_COL.x, y: CHIP_COL.ys[i] - 29, scale: 1, rotation: 0, duration: b(1), ease: "expo.inOut" }, b(11.5) + i * 0.03),
+      /* 5 · live match (beats 28–36) */
+      tl.to("#resume", { x: -400, scale: 0.55, rotation: 0, duration: b(1), ease: "expo.inOut" }, b(27.5));
+      $$(".chip").forEach((c, i) => tl.to(c, { x: CHIP_COL.x, y: CHIP_COL.ys[i] - 29, scale: 1, rotation: 0, duration: b(1), ease: "expo.inOut" }, b(27.5) + i * 0.04));
+      ["#j0", "#j1", "#jx", "#j2"].forEach((j, i) =>
+        tl.fromTo(j, { opacity: 0, z: -1400, x: 420, rotationY: 55, transformPerspective: 1600 }, { opacity: 1, z: 0, x: 0, rotationY: 0, duration: 0.7, ease: "expo.out" }, b(28 + i * 0.5)),
       );
-      ["#j0", "#j1", "#j2"].forEach((j, i) =>
-        tl.fromTo(j, { opacity: 0, z: -1400, x: 420, rotationY: 55, transformPerspective: 1600 }, { opacity: 1, z: 0, x: 0, rotationY: 0, duration: 0.6, ease: "expo.out" }, b(12 + i * 0.5)),
-      );
-      tl.set("#badge, #ripple", { opacity: 1 }, b(15));
-      tl.fromTo("#badge", { scale: 0.2, y: 20 }, { scale: 1, y: 0, duration: 0.45, ease: "back.out(3)" }, b(15));
-      tl.fromTo("#ripple", { scale: 0.1, opacity: 0.9 }, { scale: 1.5, opacity: 0, duration: 0.6, ease: "expo.out" }, b(15));
-      tl.to("#resume, .chip, #wires, #j1, #j2, #badge", { opacity: 0, y: "+=80", filter: "blur(8px)", duration: b(0.9), ease: "power3.in" }, b(16.5));
-      tl.to("#j0", { x: -500, y: 205, scale: 1.35, rotationY: 360, duration: b(1), ease: "power3.inOut" }, b(16.5));
+      // the closed posting: stamped, greyed, dropped
+      tl.fromTo("#jxstamp", { opacity: 0, scale: 2.6, rotation: -24 }, { opacity: 1, scale: 1, rotation: -9, duration: 0.25, ease: "back.out(2.6)" }, b(30.5));
+      tl.fromTo("#jx", { filter: "grayscale(0) brightness(1)" }, { filter: "grayscale(1) brightness(.75)", duration: 0.3 }, b(30.5));
+      tl.to("#jx, #jxstamp", { y: 520, rotation: 14, opacity: 0, duration: b(1), ease: "power3.in" }, b(31));
+      tl.to("#j0", { y: 90, duration: b(0.9), ease: "expo.inOut" }, b(31.5));
+      tl.to("#j1", { y: 100, duration: b(0.9), ease: "expo.inOut" }, b(31.5));
+      tl.to("#j2", { y: -85, duration: b(0.9), ease: "expo.inOut" }, b(31.6));
+      tl.set("#badge, #ripple", { opacity: 1 }, b(34));
+      tl.fromTo("#badge", { scale: 0.2, y: 20 }, { scale: 1, y: 0, duration: 0.5, ease: "back.out(3)" }, b(34));
+      tl.fromTo("#ripple", { scale: 0.1, opacity: 0.9 }, { scale: 1.5, opacity: 0, duration: 0.7, ease: "expo.out" }, b(34));
+      tl.to("#resume, .chip, #wires, #j1, #j2, #badge", { opacity: 0, y: "+=80", filter: "blur(8px)", duration: b(0.9), ease: "power3.in" }, b(35));
+      tl.to("#j0", { x: -500, y: 295, scale: 1.35, rotationY: 360, duration: b(1), ease: "power3.inOut" }, b(35));
 
-      // 5 · application kits (light stage)
-      show("#s5", S.kit, S.montage);
-      tl.fromTo("#lightbg", { clipPath: "circle(0px at 960px 540px)" }, { clipPath: "circle(1250px at 960px 540px)", duration: 0.5, ease: "expo.out" }, S.kit);
-      tl.set(".blob", { opacity: 0 }, S.kit);
-      tl.to("#j0", { x: -920, y: -14, scale: 1, rotationY: 360, duration: b(1.2), ease: "expo.inOut" }, S.kit);
-      tl.fromTo("#newtag", { opacity: 0, scale: 2.8, rotation: -10 }, { opacity: 1, scale: 1, rotation: -2, duration: 0.35, ease: "back.out(2.4)" }, S.kit);
-      tl.fromTo("#doc", { opacity: 0, scaleY: 0.05 }, { opacity: 1, scaleY: 1, duration: 0.45, ease: "expo.out" }, b(17.9));
-      tl.fromTo("#stamp", { opacity: 0, scale: 2.6, rotation: -24 }, { opacity: 1, scale: 1, rotation: -8, duration: 0.28, ease: "back.out(2.6)" }, b(20) - 0.06);
-      tl.fromTo("#cover", { opacity: 0, x: 260 }, { opacity: 1, x: 0, duration: 0.45, ease: "expo.out" }, b(19.6));
-      tl.fromTo("#answers", { opacity: 0, x: 260 }, { opacity: 1, x: 0, duration: 0.45, ease: "expo.out" }, b(20.4));
+      /* 6 · application kits (beats 36–47, light stage) */
+      show("#s5", 36, 47);
+      tl.fromTo("#lightbg", { clipPath: "circle(0px at 960px 540px)" }, { clipPath: "circle(1250px at 960px 540px)", duration: 0.6, ease: "expo.out" }, b(36));
+      tl.set(".blob", { opacity: 0 }, b(36));
+      tl.to("#j0", { x: -920, y: 76, scale: 1, rotationY: 360, duration: b(1.2), ease: "expo.inOut" }, b(36));
+      tl.fromTo("#newtag", { opacity: 0, scale: 2.8, rotation: -10 }, { opacity: 1, scale: 1, rotation: -2, duration: 0.45, ease: "back.out(2.4)" }, b(36));
+      tl.fromTo("#doc", { opacity: 0, scaleY: 0.05 }, { opacity: 1, scaleY: 1, duration: 0.55, ease: "expo.out" }, b(37));
+      tl.fromTo("#cover", { opacity: 0, x: 260 }, { opacity: 1, x: 0, duration: 0.55, ease: "expo.out" }, b(40));
+      tl.fromTo("#stamp", { opacity: 0, scale: 2.6, rotation: -24 }, { opacity: 1, scale: 1, rotation: -8, duration: 0.3, ease: "back.out(2.6)" }, b(40.5) - 0.06);
+      tl.fromTo("#answers", { opacity: 0, x: 260 }, { opacity: 1, x: 0, duration: 0.55, ease: "expo.out" }, b(41));
       ["#a0", "#a1", "#a2"].forEach((a, i) => {
-        const at = b(21 + i * 0.5);
-        tl.to(`${a} .ck`, { backgroundColor: "#059669", borderColor: "#059669", scale: 1, duration: 0.2, ease: "back.out(3)" }, at);
-        tl.fromTo(`${a} .ck`, { scale: 0.6 }, { scale: 1, duration: 0.35, ease: "elastic.out(1, 0.4)" }, at);
+        const at = b(41.75 + i * 0.5);
+        tl.to(`${a} .ck`, { backgroundColor: "#059669", borderColor: "#059669", duration: 0.2 }, at);
+        tl.fromTo(`${a} .ck`, { scale: 0.6 }, { scale: 1, duration: 0.4, ease: "elastic.out(1, 0.4)" }, at);
         tl.to(a, { color: "#0b0d12", duration: 0.15 }, at);
       });
-      tl.fromTo("#pdf", { opacity: 0, y: -520, rotation: -30 }, { opacity: 1, y: 0, rotation: 8, duration: 0.42, ease: "bounce.out" }, b(22.5) - 0.2);
-      tl.fromTo("#track", { opacity: 0, y: 90 }, { opacity: 1, y: 0, duration: 0.4, ease: "expo.out" }, b(22.4));
-      [0, 1, 2, 3].forEach((i) => {
-        const at = b(23 + i * 0.5);
-        tl.to("#slider", { x: i * 185, duration: 0.28, ease: "back.out(1.8)" }, at);
+      tl.fromTo("#pdf", { opacity: 0, y: -520, rotation: -30 }, { opacity: 1, y: 0, rotation: 8, duration: 0.5, ease: "bounce.out" }, b(43.25) - 0.25);
+      tl.fromTo("#track", { opacity: 0, y: 90 }, { opacity: 1, y: 0, duration: 0.45, ease: "expo.out" }, b(43.1));
+      [43.75, 44.5, 45.25, 46].forEach((x, i) => {
+        const at = b(x);
+        tl.to("#slider", { x: i * 185, duration: 0.32, ease: "back.out(1.8)" }, at);
         tl.to(`#t${i}`, { color: "#fff", duration: 0.08 }, at + 0.05);
         if (i > 0) tl.to(`#t${i - 1}`, { color: "#9aa0a8", duration: 0.08 }, at);
       });
-      tl.to("#slider", { backgroundColor: "#0b0d12", duration: 0.1 }, b(24.5));
-      tl.set("#j0", { opacity: 0 }, b(25));
+      tl.to("#slider", { backgroundColor: "#0b0d12", duration: 0.12 }, b(46));
+      tl.set("#j0", { opacity: 0 }, b(47));
 
-      // 6 · montage: one word per beat, four different moves
-      [0, 1, 2, 3].forEach((i) => show(`#p${i}`, b(25 + i), S.end));
-      tl.fromTo("#p0", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.16, ease: "expo.out" }, b(25));
-      tl.fromTo("#p0 .w", { y: 160, scale: 1 }, { y: 0, scale: 1.05, duration: B, ease: "expo.out" }, b(25));
-      tl.fromTo("#p1a", { x: -1100 }, { x: 0, duration: 0.22, ease: "expo.out" }, b(26));
-      tl.fromTo("#p1b", { x: 1100 }, { x: 0, duration: 0.22, ease: "expo.out" }, b(26));
-      tl.fromTo("#p2w", { scale: 1.9, filter: "blur(26px)", rotation: -4 }, { scale: 1, filter: "blur(0px)", rotation: 0, duration: 0.24, ease: "expo.out" }, b(27));
-      tl.fromTo("#p2w", { y: 0 }, { y: -12, duration: B, ease: "none" }, b(27));
+      /* 7 · montage (beats 47–51): one word per beat, four different moves */
+      [0, 1, 2, 3].forEach((i) => show(`#p${i}`, 47 + i, 51));
+      tl.fromTo("#p0", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.2, ease: "expo.out" }, b(47));
+      tl.fromTo("#p0 .w", { y: 160, scale: 1 }, { y: 0, scale: 1.05, duration: B, ease: "expo.out" }, b(47));
+      tl.fromTo("#p1a", { x: -1100 }, { x: 0, duration: 0.26, ease: "expo.out" }, b(48));
+      tl.fromTo("#p1b", { x: 1100 }, { x: 0, duration: 0.26, ease: "expo.out" }, b(48));
+      tl.fromTo("#p2w", { scale: 1.9, filter: "blur(26px)", rotation: -4 }, { scale: 1, filter: "blur(0px)", rotation: 0, duration: 0.28, ease: "expo.out" }, b(49));
+      tl.fromTo("#p2w", { y: 0 }, { y: -12, duration: B, ease: "none" }, b(49));
 
-      // 7 · end card
-      show("#s7", S.end);
-      tl.set(".blob", { opacity: 0.32 }, S.end);
-      tl.set(".panel", { visibility: "hidden" }, S.end);
-      tl.set("#lightbg", { clipPath: "circle(0px at 960px 540px)" }, S.end);
-      tl.set("#lockup", { opacity: 1 }, S.end);
-      tl.fromTo("#r7a", { x: -14, opacity: 0 }, { x: 0, opacity: 1, duration: 0.5, ease: "expo.out" }, S.end);
-      tl.fromTo("#r7b", { x: 14, opacity: 0 }, { x: 0, opacity: 1, duration: 0.7, ease: "elastic.out(1.1, 0.5)" }, S.end);
-      // starts centred on its own, then slides left to make room for the wordmark (offset measured once fonts load)
-      const MARK_CENTER = { x: 446 };
-      tl.fromTo("#mark7", { x: () => MARK_CENTER.x, scale: 1.4, transformOrigin: "50% 50%" }, { x: 0, scale: 1, duration: b(1), ease: "expo.inOut" }, b(29.4));
-      gsap.set("#mark7", { x: () => MARK_CENTER.x, scale: 1.4, transformOrigin: "50% 50%" });
-      tl.fromTo("#wm", { clipPath: "inset(0 100% 0 0)", x: -40 }, { clipPath: "inset(0 0% 0 0)", x: 0, duration: b(1.1), ease: "expo.out" }, b(29.8));
-      tl.fromTo("#tag7", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.5, ease: "expo.out" }, b(30.1));
-      tl.fromTo("#pills7", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.5, ease: "expo.out" }, b(30.5));
-      tl.fromTo("#world", { scale: 1.06 }, { scale: 1, duration: C.DURATION - S.end, ease: "power2.out" }, S.end);
+      /* 8 · end card (beats 51–56) */
+      show("#s7", 51);
+      tl.set(".blob", { opacity: 0.32 }, b(51));
+      tl.set("#lightbg", { clipPath: "circle(0px at 960px 540px)" }, b(51));
+      tl.set("#lockup", { opacity: 1 }, b(51));
+      tl.fromTo("#r7a", { x: -14, opacity: 0 }, { x: 0, opacity: 1, duration: 0.6, ease: "expo.out" }, b(51));
+      tl.fromTo("#r7b", { x: 14, opacity: 0 }, { x: 0, opacity: 1, duration: 0.8, ease: "elastic.out(1.1, 0.5)" }, b(51));
+      const MARK = { x: 446 };
+      gsap.set("#mark7", { x: MARK.x, scale: 1.4, transformOrigin: "50% 50%" });
+      tl.fromTo("#mark7", { x: () => MARK.x, scale: 1.4 }, { x: 0, scale: 1, duration: b(1), ease: "expo.inOut" }, b(51.5));
+      tl.fromTo("#wm", { clipPath: "inset(0 100% 0 0)", x: -40 }, { clipPath: "inset(0 0% 0 0)", x: 0, duration: b(1.2), ease: "expo.out" }, b(51.8));
+      tl.fromTo("#tag7", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.6, ease: "expo.out" }, b(52.3));
+      tl.fromTo("#pills7", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.6, ease: "expo.out" }, b(52.8));
+      tl.fromTo("#shine", { x: -200 }, { x: 760, duration: 0.8, ease: "power2.inOut" }, b(53.5));
+      tl.fromTo("#cta", { scale: 1 }, { scale: 1.05, duration: 0.25, ease: "power2.out", yoyo: true, repeat: 1 }, b(53.5));
+      tl.fromTo("#world", { scale: 1.06 }, { scale: 1, duration: C.DURATION - b(51), ease: "power2.out" }, b(51));
 
-      // flashes, light leaks, captions, progress
-      const flash = (t, a, d = 0.3) => tl.fromTo("#flash", { opacity: a }, { opacity: 0, duration: d, ease: "power2.out" }, t);
-      flash(b(2), 0.35);
-      flash(S.linked, 0.25, 0.2);
-      flash(S.kit, 0.5, 0.35);
-      flash(S.end, 0.9, 0.4);
-      const leak = (t, d, x0, x1) => tl.fromTo("#leak", { opacity: 0.95, x: x0 }, { opacity: 0, x: x1, duration: d, ease: "power2.out" }, t);
-      leak(b(2.75), 0.7, -700, 600);
-      leak(b(11.5), 0.6, 700, -500);
-      leak(b(16.6), 0.7, -800, 700);
-      leak(b(28.7), 0.6, 600, -700);
+      /* flashes, light leaks, streaks, captions, progress */
+      const flash = (beats, a, d = 0.3) => tl.fromTo("#flash", { opacity: a }, { opacity: 0, duration: d, ease: "power2.out" }, b(beats));
+      flash(3, 0.35);
+      flash(14, 0.3, 0.35);
+      flash(17.5, 0.25, 0.25);
+      flash(36, 0.5, 0.4);
+      flash(51, 0.9, 0.45);
+      const leak = (beats, d, x0, x1) => tl.fromTo("#leak", { opacity: 0.95, x: x0 }, { opacity: 0, x: x1, duration: d, ease: "power2.out" }, b(beats));
+      leak(5.2, 0.9, -700, 600);
+      leak(20.5, 0.8, 700, -500);
+      leak(35.2, 0.9, -800, 700);
+      leak(50.6, 0.7, 600, -700);
+      const streak = (beats) => tl.fromTo("#streak", { opacity: 1, scaleX: 0.2 }, { opacity: 0, scaleX: 1.6, duration: 0.6, ease: "expo.out" }, b(beats));
+      streak(3);
+      streak(17.5);
+      streak(51);
       const caption = (n, text, from, to, dark = false) => {
-        tl.call(() => { $("#capn").textContent = n; $("#capt").textContent = text; }, null, from);
-        tl.set("#cap", { color: dark ? "rgba(11,13,18,.65)" : "rgba(255,255,255,.7)" }, from);
-        tl.fromTo("#cap", { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.35, ease: "expo.out" }, from);
-        tl.to("#cap", { opacity: 0, duration: 0.15 }, to - 0.15);
+        tl.call(() => { $("#capn").textContent = n; $("#capt").textContent = text; }, null, b(from));
+        tl.set("#cap", { color: dark ? "rgba(11,13,18,.65)" : "rgba(255,255,255,.7)" }, b(from));
+        tl.fromTo("#cap", { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.4, ease: "expo.out" }, b(from));
+        tl.to("#cap", { opacity: 0, duration: 0.2 }, b(to) - 0.2);
       };
-      caption("01", "Your résumé, read in seconds", b(7.6), S.match);
-      caption("02", "Matched to live openings", S.match + 0.1, S.kit);
-      caption("03", "Apply kit · tailored to every job", b(18.2), S.montage, true);
+      caption("01", "Your résumé, read in seconds", 22, 28);
+      caption("02", "Only openings that are still live", 28.5, 35.5);
+      caption("03", "A tailored résumé, cover note and answers for every job", 37.5, 47, true);
       tl.fromTo("#prog", { scaleX: 0 }, { scaleX: 1, duration: C.DURATION, ease: "none" }, 0);
-      tl.set("#prog", { opacity: 0 }, S.end + b(1));
+      tl.set("#prog", { opacity: 0 }, b(52));
 
       // ── frame-computed effects (deterministic functions of t) ──
-      const IMPACTS = C.CUES.filter((c) => ["impact", "thud", "stamp", "slam", "glitch"].includes(c.kind)).map((c) => ({
+      const IMPACTS = C.CUES.filter((c) => ["impact", "thud", "stamp", "slam", "glitch", "closed"].includes(c.kind)).map((c) => ({
         t: c.t,
-        a: { impact: 16, thud: 12, stamp: 11, slam: 7, glitch: 12 }[c.kind],
+        a: { impact: 16, thud: 12, stamp: 11, slam: 6, glitch: 12, closed: 7 }[c.kind],
       }));
       const tiles = [0, 1, 2, 3].map((k) => {
         const cv = document.createElement("canvas");
@@ -511,28 +580,25 @@
       const grain = $("#grain").getContext("2d");
 
       const SCR = [
-        { el: $("#b0"), from: "Redesigned onboarding, +18% activation", to: "Redesigned onboarding flows: +18% activation", hl: "onboarding flows", at: b(18.5) },
-        { el: $("#b1"), from: "Designed card management and disputes flows", to: "Designed card and dispute flows for payments", hl: "for payments", at: b(19) },
-        { el: $("#b2"), from: "Led the design system adopted by 4 product teams", to: "Led a design system 4 product teams ship with", hl: "design system", at: b(19.5) },
+        { el: $("#b0"), from: "Redesigned onboarding, +18% activation", to: "Redesigned onboarding flows: +18% activation", hl: "onboarding flows", at: b(37.75) },
+        { el: $("#b1"), from: "Designed card management and disputes flows", to: "Designed card and dispute flows for payments", hl: "for payments", at: b(38.75) },
+        { el: $("#b2"), from: "Led the design system adopted by 4 product teams", to: "Led a design system 4 product teams ship with", hl: "design system", at: b(39.75) },
       ];
       const GLYPHS = "ABCDEFGHJKLMNPRSTUVWXYZabcdefghkmnprstuvwxyz0123456789#%&*+=/<>";
+      const esc = (c) => (c === "&" ? "&amp;" : c === "<" ? "&lt;" : c);
       function scramble(s, t) {
-        const p = prog(t, s.at, b(0.9));
+        const p = prog(t, s.at, b(0.8));
         if (p <= 0) return (s.el.textContent = s.from);
         const hs = s.to.indexOf(s.hl), he = hs + s.hl.length;
         const n = Math.floor(outCubic(p) * s.to.length);
         const tick = Math.floor(t * 40);
-        let html = "";
+        const chars = [];
         for (let i = 0; i < Math.max(s.to.length, s.from.length); i++) {
-          let ch;
-          if (i < n) ch = s.to[i] ?? "";
-          else if (p < 1 && i < s.to.length + 2) ch = hash(i, tick) < 0.5 ? (s.from[i] ?? "") : GLYPHS[Math.floor(hash(i, tick + 9) * GLYPHS.length)];
-          else ch = "";
-          html += ch.replace("&", "&amp;").replace("<", "&lt;");
+          if (i < n) chars.push(s.to[i] ?? "");
+          else if (p < 1 && i < s.to.length + 2) chars.push(hash(i, tick) < 0.5 ? (s.from[i] ?? "") : GLYPHS[Math.floor(hash(i, tick + 9) * GLYPHS.length)]);
         }
-        if (p >= 1 || n > he) {
-          s.el.innerHTML = html.slice(0, hs) + `<mark>${html.slice(hs, he)}</mark>` + html.slice(he);
-        } else s.el.innerHTML = html;
+        const html = (a, z) => chars.slice(a, z).map(esc).join("");
+        s.el.innerHTML = p >= 1 || n > he ? html(0, hs) + `<mark>${html(hs, he)}</mark>` + html(he) : html(0);
       }
       const COVER = "Hi Orbit Pay team, I design payment flows people trust. At Lumen Pay I designed card management and dispute flows, and at Fieldwork I led the design system four product teams use.";
       const FITS = [94, 88, 81];
@@ -547,6 +613,7 @@
         c: ["#10b981", "#0b0d12", "#f5b301", "#5b8def", "#ff6b81"][i % 5],
       }));
       const cf = $("#confetti").getContext("2d");
+      const endFlash = b(51);
 
       function effects(t) {
         // camera shake from impacts
@@ -562,8 +629,8 @@
         $("#shake").style.transform = `translate(${sx}px, ${sy}px) rotate(${sr}deg)`;
 
         // background drift
-        $("#blobA").style.transform = `translate(${Math.sin(t * 0.6) * 120}px, ${Math.cos(t * 0.5) * 90}px)`;
-        $("#blobB").style.transform = `translate(${Math.cos(t * 0.45) * 140}px, ${Math.sin(t * 0.7) * 80}px)`;
+        $("#blobA").style.transform = `translate(${Math.sin(t * 0.5) * 120}px, ${Math.cos(t * 0.42) * 90}px)`;
+        $("#blobB").style.transform = `translate(${Math.cos(t * 0.38) * 140}px, ${Math.sin(t * 0.6) * 80}px)`;
 
         // film grain, a new tile and offset every 1/24 s
         const k = Math.floor(t * 24);
@@ -573,26 +640,25 @@
         grain.fillRect(0, 0, 1920 + 256, 1080 + 256);
         grain.restore();
 
-        // floating chips in scene 3
-        if (t > b(9) && t < b(11.5)) $$(".chip").forEach((c, i) => (c.style.marginTop = `${Math.sin(t * 3 + i * 1.7) * 10}px`));
-        else $$(".chip").forEach((c) => (c.style.marginTop = "0px"));
+        // floating chips while they orbit
+        const orbiting = t > b(23.5) && t < b(27.5);
+        $$(".chip").forEach((c, i) => (c.style.marginTop = orbiting ? `${Math.sin(t * 2.4 + i * 1.7) * 12}px` : "0px"));
 
         // fit rings count up
         FITS.forEach((f, i) => {
-          const p = outExpo(prog(t, b(14) + i * 0.12, b(1.6)));
+          const p = outExpo(prog(t, b(32.5) + i * 0.15, b(2)));
           RINGS[i].setAttribute("stroke-dashoffset", String(1 - (p * f) / 100));
           NUMS[i].textContent = `${Math.round(p * f)}%`;
         });
 
-        // wires draw, then pulses run along them
+        // wires draw after the closed posting drops, then pulses run along them
         WIRES.forEach((w, i) => {
-          const p = outCubic(prog(t, b(13.5) + i * 0.05, b(1)));
+          const p = outCubic(prog(t, b(32.5) + i * 0.06, b(1)));
           w.setAttribute("stroke-dashoffset", String(1 - p));
           const dot = DOTS[i];
-          if (p >= 1 && t < b(16.5)) {
-            const len = w.getTotalLength();
-            const q = ((t - b(14.5)) * 0.9 + i * 0.17) % 1;
-            const pt = w.getPointAtLength(q * len);
+          if (p >= 1 && t < b(35)) {
+            const q = ((t - b(33.5)) * 0.8 + i * 0.17) % 1;
+            const pt = w.getPointAtLength(q * w.getTotalLength());
             dot.setAttribute("cx", pt.x);
             dot.setAttribute("cy", pt.y);
             dot.setAttribute("opacity", "1");
@@ -603,14 +669,13 @@
         SCR.forEach((s) => scramble(s, t));
 
         // cover note types out
-        const tp = prog(t, b(20.25), b(2));
-        const n = Math.floor(tp * COVER.length);
-        $("#typed").innerHTML = COVER.slice(0, n) + (tp < 1 || Math.floor(t * 4) % 2 ? '<span class="caret"></span>' : "");
+        const tp = prog(t, b(40.75), b(2));
+        $("#typed").innerHTML = COVER.slice(0, Math.floor(tp * COVER.length)) + (tp < 1 || Math.floor(t * 4) % 2 ? '<span class="caret"></span>' : "");
 
         // confetti burst on "Offer"
         cf.clearRect(0, 0, 1920, 1080);
-        const ct = t - b(24.5);
-        if (ct > 0 && ct < 0.9) {
+        const ct = t - b(46);
+        if (ct > 0 && ct < 1) {
           for (const p of CONF) {
             const x = 1665 + Math.cos(p.a) * p.v * ct;
             const y = 872 + Math.sin(p.a) * p.v * ct + 1400 * ct * ct;
@@ -618,7 +683,7 @@
             cf.translate(x, y);
             cf.rotate(p.r + p.vr * ct);
             cf.scale(p.s, p.s);
-            cf.globalAlpha = Math.max(0, 1 - ct / 0.9);
+            cf.globalAlpha = Math.max(0, 1 - ct);
             cf.strokeStyle = p.c;
             cf.lineWidth = 5;
             cf.beginPath();
@@ -629,18 +694,23 @@
         }
 
         // glitch on the last montage word
-        const gt = t - b(28);
+        const gt = t - b(50);
         if (gt >= 0 && gt < B) {
           const j = Math.floor(t * 60);
-          const amt = gt < 0.28 ? 1 : 0;
+          const amt = gt < 0.3 ? 1 : 0;
           $("#g0").style.transform = `translate(${(hash(j, 1) - 0.5) * 60 * amt}px, ${(hash(j, 2) - 0.5) * 20 * amt}px)`;
           $("#g1").style.transform = `translate(${(hash(j, 3) - 0.5) * 60 * amt}px, ${(hash(j, 4) - 0.5) * 20 * amt}px)`;
           const cut = Math.floor(hash(j, 5) * 4);
           $("#g2").style.clipPath = amt ? `inset(${cut * 25}% 0 ${75 - cut * 25}% 0)` : "none";
           $("#g2").style.transform = amt ? `translateX(${(hash(j, 6) - 0.5) * 120}px)` : "none";
           $("#g0").style.opacity = $("#g1").style.opacity = amt ? "0.9" : "0";
-          $("#g2").style.opacity = "1";
         }
+
+        // chromatic aberration on the end-card flash
+        const ca = t >= endFlash ? Math.exp(-(t - endFlash) * 5) * 14 : 0;
+        const shadow = ca > 0.3 ? `${ca}px 0 rgba(255,59,107,.65), ${-ca}px 0 rgba(51,225,255,.65)` : "none";
+        $("#wm").style.textShadow = shadow;
+        $("#tag7").style.textShadow = shadow;
       }
 
       window.seek = (t) => {
@@ -651,11 +721,12 @@
       window.ready = document.fonts.ready
         .then(() => Promise.all(["400 100px Anton", "800 40px Inter", "700 40px Inter", "600 40px Inter", "500 40px Inter"].map((f) => document.fonts.load(f))))
         .then(() => {
+          // centre the end-card lockup on the real wordmark width
           const w = 250 + $("#wm").getBoundingClientRect().width;
           $("#lockup").style.left = `${(1920 - w) / 2}px`;
           $("#lockup").style.width = `${w}px`;
-          MARK_CENTER.x = w / 2 - 105;
-          gsap.set("#mark7", { x: MARK_CENTER.x });
+          MARK.x = w / 2 - 105;
+          gsap.set("#mark7", { x: MARK.x });
           window.seek(0);
           return true;
         });

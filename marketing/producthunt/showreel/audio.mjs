@@ -5,7 +5,7 @@
  *   node audio.mjs [out.wav]
  */
 import { writeFileSync } from "node:fs";
-import { BEAT, CUES, DURATION, PULSE } from "./cues.mjs";
+import { BEAT, CHORDS, CUES, DURATION, PULSE } from "./cues.mjs";
 
 const SR = 48000;
 const N = Math.round(DURATION * SR);
@@ -162,11 +162,10 @@ function chord(t) {
   sub(t, DURATION - t, 0.5, 43.65, 1.2);
 }
 
-function swell(t) {
+function swell(t, lock) {
   // low drone rising into the ring lock, plus a reversed shimmer
   const flt = new Biquad();
   let ph = 0, k = 0;
-  const lock = 2 * BEAT;
   voice(t, lock, 0.32, (tt, p) => {
     if (k++ % 32 === 0) flt.set("lp", 180 + 1800 * p * p, 1.2);
     ph = (ph + 55 / SR) % 1;
@@ -181,7 +180,11 @@ function swell(t) {
 for (const c of CUES) {
   const pan = Math.sin(c.t * 3.1) * 0.5;
   switch (c.kind) {
-    case "swell": swell(c.t); break;
+    case "swell": swell(c.t, c.dur); break;
+    case "wall": whoosh(c.t, 1.2, 1, 0.35); { let ph = 0; voice(c.t, c.dur, 0.06, (tt, p) => { ph += (70 + 8 * Math.sin(tt * 3)) / SR; return Math.sin(TAU * ph) * Math.sin(Math.PI * p); }); } break;
+    case "closed": kick(c.t, 0.6, 55, 70, 14); noiseHit(c.t, 0.18, 0.4, "bp", 1200, 1.1, 24, pan); noiseHit(c.t + 0.01, 0.08, 0.25, "hp", 3500, 0.8, 60, pan); break;
+    case "powerdown": { let ph = 0; voice(c.t, c.dur, 0.3, (tt, p) => { ph += (420 * Math.pow(0.1, p)) / SR; return Math.sin(TAU * ph) * (1 - p) + white() * 0.15 * (1 - p) * (1 - p); }); } break;
+    case "shimmer": [1318.5, 1760, 2093, 2637].forEach((f, i) => bell(c.t + i * 0.06, f, 0.07, 2.5, (i - 1.5) * 0.4)); noiseHit(c.t, 0.6, 0.05, "hp", 8000, 0.7, 4); break;
     case "spark": voice(c.t, 0.5, 0.18, (tt) => Math.sin(TAU * (2400 + 3200 * Math.min(1, tt * 8)) * tt) * Math.exp(-tt * 9)); noiseHit(c.t, 0.6, 0.08, "hp", 7000, 0.7, 5); break;
     case "impact": impact(c.t); break;
     case "kick": kick(c.t); break;
@@ -210,12 +213,38 @@ for (const c of CUES) {
   }
 }
 
-// soft pulse bed: sub on the beat, hats on the off-beat, busier during the kit scene
+// the music bed: low-passed detuned pad + root bass following CHORDS, ducked by every kick and impact
+const KICKS = CUES.filter((c) => ["kick", "impact", "glitch"].includes(c.kind)).map((c) => c.t);
+const duck = (t) => {
+  let g = 1;
+  for (const k of KICKS) if (t >= k && t - k < 0.5) g = Math.min(g, 1 - 0.65 * Math.exp(-(t - k) * 9));
+  return g;
+};
+for (let beat = CHORDS.from, n = 0; beat < CHORDS.to; beat += CHORDS.every, n++) {
+  const ch = CHORDS.progression[n % CHORDS.progression.length];
+  const t = beat * BEAT, len = Math.min(CHORDS.every, CHORDS.to - beat) * BEAT;
+  ch.notes.forEach((f, i) => {
+    const flt = new Biquad().set("lp", 1100, 0.7);
+    let p1 = 0, p2 = 0;
+    const pan = (i / (ch.notes.length - 1)) * 1.2 - 0.6;
+    voice(t, len + 0.4, 0.045, (tt) => {
+      p1 = (p1 + (f * 1.004) / SR) % 1; p2 = (p2 + (f * 0.996) / SR) % 1;
+      const env = Math.min(1, tt / 0.35) * Math.min(1, (len + 0.4 - tt) / 0.4);
+      return flt.run(saw(p1, f / SR) + saw(p2, f / SR)) * env * duck(t + tt);
+    }, pan);
+  });
+  // bass: the root on every beat, a short plucked sine
+  for (let x = 0; x < len / BEAT - 0.01; x++) {
+    const bt = t + x * BEAT;
+    voice(bt, BEAT * 0.9, 0.2, (tt) => (Math.sin(TAU * ch.root * 2 * tt) * 0.6 + Math.sin(TAU * ch.root * tt)) * Math.exp(-tt * 5) * Math.min(1, tt * 300) * duck(bt + tt));
+  }
+}
+
+// rhythm: hats on the off-beat, busier during the kit scene
 for (let beat = PULSE.from; beat < PULSE.to; beat++) {
   const t = beat * BEAT;
-  sub(t, 0.35, 0.22, 55, 9);
   noiseHit(t + BEAT / 2, 0.05, 0.05, "hp", 7500, 0.7, 70, 0.3);
-  if (beat >= 17.5 && beat < 25) [0.25, 0.75].forEach((o) => noiseHit(t + BEAT * o, 0.04, 0.03, "hp", 9000, 0.7, 90, -0.3));
+  if (beat >= 36 && beat < 47) [0.25, 0.75].forEach((o) => noiseHit(t + BEAT * o, 0.04, 0.03, "hp", 9000, 0.7, 90, -0.3));
 }
 
 /* ── master: DC block, soft clip, normalise to -1 dBFS, fade out ── */

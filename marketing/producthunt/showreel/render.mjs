@@ -57,7 +57,7 @@ try {
   if (mode === "sheet" || mode === "at") {
     const times =
       mode === "sheet"
-        ? Array.from({ length: 30 }, (_, i) => +(i * 0.5 + 0.25).toFixed(2))
+        ? Array.from({ length: Math.floor(cues.DURATION * 2) }, (_, i) => +(i * 0.5 + 0.25).toFixed(2))
         : args[args.indexOf("--at") + 1].split(",").map(Number);
     const dir = join(OUT, "showreel-stills");
     mkdirSync(dir, { recursive: true });
@@ -67,9 +67,9 @@ try {
       writeFileSync(join(mode === "sheet" ? dir : OUT, name), await grab(t, "png"));
     }
     if (mode === "sheet") {
-      const { done } = run("ffmpeg", ["-y", "-loglevel", "error", "-i", join(dir, "s%02d.png"), "-vf", "scale=480:-1,tile=5x6:padding=6", "-frames:v", "1", join(OUT, "showreel-sheet.png")]);
+      const { done } = run("ffmpeg", ["-y", "-loglevel", "error", "-i", join(dir, "s%02d.png"), "-vf", `scale=384:-1,tile=6x${Math.ceil((cues.DURATION * 2) / 6)}:padding=4`, "-frames:v", "1", join(OUT, "showreel-sheet.png")]);
       await done;
-      console.log("sheet → out/showreel-sheet.png (tile n ⇒ t = n·0.5 + 0.25 s)");
+      console.log("sheet → out/showreel-sheet.png (tile n, row-major ⇒ t = n·0.5 + 0.25 s)");
     } else console.log("stills →", times.map((t) => `out/showreel-at-${t}.png`).join(", "));
   } else {
     const wav = join(OUT, "showreel-audio.wav");
